@@ -49,7 +49,10 @@ TARGET_DIR=/path/to/notes/to/process
 SORT_DIR=/path/to/destination/folders
 ```
 
-Run `python -m tui.app` from the project root. For sorting, select a source
+In VS Code, open `main.py` and click **Run Python File**. The launcher uses the
+local `.venv` when available. You can also run `python main.py` from the project root.
+
+For sorting, select a source
 file or directory and a separate directory containing destination folders.
 Set `FALLBACK_DIR` in `script/others/files_for_movement.py` for notes without a matching folder.
 
