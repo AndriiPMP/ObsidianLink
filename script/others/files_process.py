@@ -40,7 +40,8 @@ def get_files_content(paths):
                 content = f.read()
             contents.append(content)
 
-        except Exception as e:
+        except (OSError, UnicodeError) as e:
+            contents.append(None)
             print(f"Не удалось прочитать {path}: {e}")
 
     return contents
@@ -57,9 +58,6 @@ def get_files_data():
 
     return [
         {"path": p, "formated_path": fp, "content": c}
-        for p, fp, c in zip(file_paths, formated_paths, contents)     
+        for p, fp, c in zip(file_paths, formated_paths, contents)
+        if c is not None
     ]
-
-
-
-    

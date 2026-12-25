@@ -1,14 +1,18 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 
 load_dotenv()
 
+FALLBACK_DIR = r"C:\Users\gote2\Desktop\План\Промежуточный материал\На переработку"
+
 TASK = """Analyze the contents and subject of the sort, then from the entire
     list of folders provided, select the exact directory
     in which the file should be located. Once you've selected the correct
     directory, copy it into your answer, word for word, character for character.
-    If you think that none of the given paths suits you, just answer this: C:\\Users\\gote2\\Desktop\\План\\Промежуточный материал\\На переработку"""
+    If no folder fits, answer with this exact path: {fallback}"""
+
 
 def get_folder_paths():
     
@@ -43,18 +47,12 @@ def get_files_sort_content():
     return files_data
 
 def get_sort_files() -> list[str]:
-
-    sort_dir = os.getenv("SORT_DIR")
-
-    if not sort_dir or not os.path.isdir(sort_dir):
-        return []
-
-    paths = []
-    for root, _, files in os.walk(sort_dir):
-        for name in files:
-            paths.append(os.path.join(root, name))
-
-    return paths
+    source = Path(os.environ["TARGET_DIR"])
+    if source.is_file():
+        return [str(source)]
+    if not source.is_dir():
+        raise FileNotFoundError(source)
+    return [str(path) for path in source.rglob("*") if path.is_file()]
 
 
 def build_payloads():
@@ -64,7 +62,8 @@ def build_payloads():
     for item in get_files_sort_content():
         payloads.append({
             "path": item["path"],
-            "task": TASK,
+            "task": TASK.format(fallback=FALLBACK_DIR),
+            "fallback": FALLBACK_DIR,
             "folders": folders,
             "sort": item["content"],
         })

@@ -1,102 +1,41 @@
 import os
-import pytest
-from script.others.files_process import (get_file_paths, 
-format_paths, 
-get_files_content, 
-get_files_data, 
-base_dir)
 
-def test_get_file_paths(mocker):
-    mock_walk = mocker.patch("script.files_info.os.walk")
-    mock_walk.return_value = [
-        (r"E:\План\IT", [], ["file1.md"]),
-        (r"E:\План\IT\subdir", [], ["file2.md"])
+from script.others import files_process
+
+
+def test_get_file_paths(tmp_path, monkeypatch):
+    monkeypatch.setenv("TARGET_DIR", str(tmp_path))
+    (tmp_path / "subdir").mkdir()
+    files = [tmp_path / "file1.md", tmp_path / "subdir" / "file2.md"]
+    for path in files:
+        path.touch()
+
+    assert set(files_process.get_file_paths()) == {str(path) for path in files}
+
+
+def test_format_paths(tmp_path):
+    relative = ["file1.md", os.path.join("subdir", "file2.md")]
+    paths = [tmp_path / name for name in relative]
+    assert files_process.format_paths(paths, tmp_path) == relative
+
+
+def test_get_files_content(tmp_path):
+    paths = [tmp_path / "file1.md", tmp_path / "file2.md"]
+    contents = ["content 1", "content 2"]
+    for path, text in zip(paths, contents):
+        path.write_text(text, encoding="utf-8")
+
+    assert files_process.get_files_content(paths) == contents
+
+
+def test_get_files_data_keeps_content_with_its_path(tmp_path, monkeypatch):
+    monkeypatch.setenv("BASE_DIR", str(tmp_path))
+    binary = tmp_path / "image.png"
+    binary.write_bytes(bytes([255]))
+    note = tmp_path / "note.md"
+    note.write_text("note content", encoding="utf-8")
+    monkeypatch.setattr(files_process, "get_file_paths", lambda: [str(binary), str(note)])
+
+    assert files_process.get_files_data() == [
+        {"path": str(note), "formated_path": "note.md", "content": "note content"}
     ]
-
-    mock_exists = mocker.patch("os.path.exists", return_value=True)
-
-    paths = get_file_paths()
-
-    assert isinstance(paths, list)
-    assert len(paths) > 0
-    for path in paths:
-        assert isinstance(path, str)
-        assert os.path.exists(path)
-
-    mock_walk.assert_called_once()
-
-
-def test_format_paths(mocker):
-    mock_get_file_formated = mocker.patch("script.files_info.get_file_paths")
-    mock_get_file_formated.return_value = [
-        r"E:\План\IT\file1.md",
-        r"E:\План\IT\subdir\file2.md",
-    ]
-
-    mock_relpath = mocker.patch("os.path.relpath")
-    mock_relpath.side_effect = lambda path, _: path.replace(r"E:\План\\", "")
-    
-    formatted = format_paths([], base_dir)
-
-    assert isinstance(formatted, list)
-    assert len(formatted) == 2
-    for path in formatted:
-        assert isinstance(path, str)
-        
-
-
-def test_get_files_content(mocker):
-    mock_get_file_paths = mocker.patch("script.files_info.get_file_paths")
-    mock_get_file_paths.return_value = [
-        r"E:\План\IT\file1.md",
-        r"E:\План\IT\file2.md",
-    ]
-
-    mock_file = mocker.MagicMock()
-    mock_file.read.side_effect = ["content 1", "content 2"]
-    mock_file.__enter__ = mocker.MagicMock(return_value=mock_file)
-    mock_file.__exit__ = mocker.MagicMock(return_value=False)
-
-    mocker.patch("builtins.open", return_value=mock_file)
-
-    contents = get_files_content()
-
-    assert contents == ["content 1", "content 2"]
-    assert isinstance(contents, list)
-    assert len(contents) > 0
-    for content in contents:
-        assert isinstance(content, str)
-        assert len(content) > 0 
-
-
-def test_get_files_data(mocker):
-    mock_get_file_paths = mocker.patch("script.files_info.get_file_paths")
-    mock_get_file_paths.return_value = [
-        r"E:\План\IT\file1.md",
-        r"E:\План\IT\file2.md",
-    ]
-
-    mock_format_paths = mocker.patch("script.files_info.format_paths")
-    mock_format_paths.return_value = [
-        r"IT\file1.md",
-        r"IT\file2.md"
-    ]
-
-    mock_get_files_content = mocker.patch("script.files_info.get_files_content")
-    mock_get_files_content.return_value = [
-        "content 1",
-        "content 2",
-    ]
-
-    data = get_files_data()
-
-    assert isinstance(data, list)
-    assert len(data) == 2
-    for item in data:
-        assert isinstance(item, dict)
-        assert "path" in item
-        assert "formated_path" in item 
-        assert "content" in item
-        assert isinstance(item["path"], str)
-        assert isinstance(item["formated_path"], str)
-        assert isinstance(item["content"], str)

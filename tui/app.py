@@ -1,7 +1,6 @@
 from textual.app import App
 from tui.screens.option_screen import OptionScreen
 from tui.screens.adress_screen import AdressScreen
-from tui.screens.progress_screen import ProgressScreen
 from tui.screens.loading_screen import LoadingScreen
 
 CSS_PATH = "app_style.tcss"
@@ -10,7 +9,6 @@ class ObsidianAuto(App):
     SCREENS = {
         "option": OptionScreen,
         "adress": AdressScreen,
-        "progress": ProgressScreen,
     }
 
     def on_mount(self) -> None:

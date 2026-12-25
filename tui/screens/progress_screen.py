@@ -1,59 +1,44 @@
-from textual.screen import Screen
+from textual import work
 from textual.app import ComposeResult
-from textual.widgets import ProgressBar, Static, Button
-from tui.scripts.element_counter import count_queue_items
-import os
-from redis_implement.redis_queue_store import redis_queue_store
+from textual.screen import Screen
+from textual.widgets import Button, ProgressBar, Static
+
 
 class ProgressScreen(Screen):
-
-    def __init__(self) -> None:
+    def __init__(self, target):
         super().__init__()
-        self.total_files = None
-        self._progress_started = False
-        self._option_button_shown = False
+        self.target = target
 
     def compose(self) -> ComposeResult:
-        yield Static("The number of files remained: 0", id="files-left")
-        yield ProgressBar(total=1, show_percentage=True, show_eta=False, id="files-bar")
+        yield Static("Подготовка файлов…", id="files-left", markup=False)
+        yield ProgressBar(show_eta=False, id="files-bar")
 
     def on_mount(self) -> None:
-        self.set_interval(0.5, self.wait_for_queue_file)
+        self.run_job()
 
-    def wait_for_queue_file(self) -> None:
-        if self._progress_started:
-            return
+    @work(thread=True)
+    def run_job(self) -> None:
+        try:
+            self.target(on_progress=self.report_progress)
+        except Exception as error:
+            self.app.call_from_thread(self.finish, f"Ошибка: {error}")
+        else:
+            self.app.call_from_thread(self.finish, "Обработка завершена.")
 
-        if not os.path.exists(redis_queue_store):
-            return
-        
-        total = count_queue_items()
-        if total is None:
-            return
-        
-        self.total_files = total
-        self._progress_started = True
-        self.update_progress()
-        self.set_interval(1, self.update_progress)
+    def report_progress(self, done: int, total: int) -> None:
+        self.app.call_from_thread(self.update_progress, done, total)
 
-    def update_progress(self) -> None:
-        remaining = count_queue_items()
+    def update_progress(self, done: int, total: int) -> None:
+        self.query_one("#files-left", Static).update(f"Осталось задач: {total - done}")
+        self.query_one("#files-bar", ProgressBar).update(
+            total=total or 1, progress=done if total else 1
+        )
 
-        if remaining is None or self.total_files is None:
-            return
-    
-        done = max(self.total_files - remaining, 0)
-
-        label = self.query_one("#files-left", Static)
-        bar = self.query_one("#files-bar", ProgressBar)
-
-        label.update(f"Количество файлов которые осталось обработать: {remaining}")
-        bar.update(total=max(self.total_files, 1), progress=done)
-
-        if done >= self.total_files and not self._option_button_shown:
-            self._option_button_shown = True
-            self.mount(Button("Finsh and go back", id="to-option"))
+    def finish(self, message: str) -> None:
+        self.query_one("#files-left", Static).update(message)
+        self.mount(Button("Вернуться в меню", id="to-option"))
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
-            if event.button.id == "to-option":
-                self.app.switch_screen("option")
+        if event.button.id == "to-option":
+            self.app.pop_screen()
+            self.app.pop_screen()

@@ -14,7 +14,8 @@ It can also help sort notes into folders, reducing the amount of manual work nee
 - Folder-based note sorting
 - TUI interface for easier interaction
 - Works with an existing Obsidian vault
-- Redis and MongoDB / MongoDB Atlas support
+- MongoDB / MongoDB Atlas support
+- Local progress checkpoints for interrupted runs
 
 ## How It Works
 
@@ -30,8 +31,7 @@ This helps create a more connected knowledge base without manually searching thr
 Before running the project, make sure you have:
 
 - Python installed
-- Docker installed
-- Redis running
+- A local OpenAI-compatible server for embeddings and sorting (configured in `script/others/ai_integr.py`)
 - MongoDB Atlas configured, or a local MongoDB instance for development
 - An existing Obsidian vault
 
@@ -45,3 +45,15 @@ Example:
 
 ```env
 BASE_DIR=/path/to/your/obsidian/vault
+TARGET_DIR=/path/to/notes/to/process
+SORT_DIR=/path/to/destination/folders
+```
+
+Run `python -m tui.app` from the project root. For sorting, select a source
+file or directory and a separate directory containing destination folders.
+Set `FALLBACK_DIR` in `script/others/files_for_movement.py` for notes without a matching folder.
+
+Tasks run locally in file order. Link creation indexes the notes first, then
+adds links. The progress bar counts both passes. If interrupted, run the same
+operation with the same directories to resume. The `.queue/` directory stores
+file paths and progress, and completed runs remove their checkpoints.

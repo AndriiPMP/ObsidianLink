@@ -4,7 +4,7 @@ from textual.widgets import Header, Footer, Button, Input, Static
 from dotenv import set_key, load_dotenv
 from script.assembled.assembled_create_links import create_links
 from script.assembled.assembled_sort_files import sort_files
-from threading import Thread
+from tui.screens.progress_screen import ProgressScreen
 from tui.screens.approve_screen import ConfirmScreen
 
 class AdressScreen(Screen):
@@ -79,5 +79,4 @@ class AdressScreen(Screen):
         else:
             return
         
-        self.app.push_screen("progress")
-        Thread(target=target, daemon=True).start()
+        self.app.push_screen(ProgressScreen(target))

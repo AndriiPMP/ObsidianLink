@@ -1,6 +1,5 @@
 from configuration import mongo_client, MONGODB_COLLECTION, MONGODB_VECTOR_INDEX, MONGODB_DB
 from script.others.ai_integr import generate_embedding
-from redis_implement.redis_queue import get_next_task, task_completed
 
 collection_name = MONGODB_COLLECTION
 
@@ -42,25 +41,6 @@ def search_similar(client, collection_name, content, limit=4):
 
     return list(collection.aggregate(pipeline))
 
-def get_redis_content(limit=4):
-
-    task = get_next_task()
-
-    if task is None:
-        return[
-
-        ]
-    content = task.get("content")
-    if not content:
-        return[]
-
-    return search_similar(
-        client=mongo_client,
-        collection_name=collection_name,
-        content=content,
-        limit=limit,
-    )
-
 def get_formated_paths_from_search(client, collection_name, content, current_formated_path, limit=4):
 
     results = search_similar(client, collection_name, content, limit)
@@ -100,28 +80,14 @@ def add_similar_links_to_file(task, paths):
     with open(file_path, "a", encoding="utf-8") as f:
         f.write(links)
 
-def process_links():
-    while True:
-        task = get_next_task()
-        
-        if task is None:
-            print("   Обработка завершена.")
-            break
-        
-        print(f"   Обрабатываю: {task.get('path')}")
-        
-        content = task.get("content")
-        
-        paths = get_formated_paths_from_search(
-            client=mongo_client,
-            collection_name=collection_name,
-            content=content,
-            current_formated_path=task.get("formated_path"),
-            limit=4,
-        )
-        
-        if paths:
-            add_similar_links_to_file(task, paths)
-            print(f"   Добавлено ссылок: {len(paths)}")
-        
-        task_completed(task)
+
+def process_link(task):
+    paths = get_formated_paths_from_search(
+        client=mongo_client,
+        collection_name=collection_name,
+        content=task["content"],
+        current_formated_path=task["formated_path"],
+        limit=4,
+    )
+    if paths:
+        add_similar_links_to_file(task, paths)

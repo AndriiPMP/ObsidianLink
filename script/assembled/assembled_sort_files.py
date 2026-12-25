@@ -1,16 +1,21 @@
-from script.others.create_backUp import create_backup
-from script.others.file_movement import sort_files_movement
+import os
 from threading import Event
-from redis_implement.redis_queue import init_queue
+
+from script.others.file_movement import move_file_by_model
 from script.others.files_for_movement import build_payloads
+from script.task_queue import run_tasks
 
 task_done = Event()
 
-def sort_files():
 
+def sort_files(on_progress=None):
     try:
-        init_queue(build_payloads)
-        """ create_backup() """
-        sort_files_movement()
+        run_tasks(
+            "sort",
+            (os.environ["TARGET_DIR"], os.environ["SORT_DIR"]),
+            build_payloads(),
+            (move_file_by_model,),
+            on_progress,
+        )
     finally:
         task_done.set()
