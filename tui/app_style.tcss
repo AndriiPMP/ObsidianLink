@@ -1,0 +1,482 @@
+/* ObsidianLinks — Volcanic Obsidian, Amethyst & Gold */
+
+Screen {
+    background: #12101a;
+    color: #ede9fe;
+    layout: vertical;
+}
+
+/* ── Signature Brand Bar ── */
+#brand-bar {
+    width: 100%;
+    height: 2;
+    background: #171324;
+    border-bottom: solid #352e4a;
+    padding: 0 2;
+}
+
+#brand-left {
+    width: 1fr;
+    height: 1;
+    content-align: left middle;
+}
+
+#brand-badges {
+    width: auto;
+    height: 1;
+    content-align: right middle;
+}
+
+/* ── Main Asymmetric Stage (OptionScreen) ── */
+#stage {
+    width: 100%;
+    height: 1fr;
+    padding: 1 1 1 1;
+}
+
+#left-stage {
+    width: 1fr;
+    height: 100%;
+    margin-right: 1;
+}
+
+#right-stage {
+    width: 32;
+    min-width: 28;
+    height: 100%;
+}
+
+/* Glass Cards */
+.glass {
+    background: #1a1626;
+    border: round #352e4a;
+    border-title-color: #c4b5fd;
+    border-title-style: bold;
+    border-title-align: left;
+    border-subtitle-color: #7e7498;
+    border-subtitle-align: right;
+    padding: 0 1;
+}
+
+.glass-accent {
+    border: round #6d53b8;
+    border-title-color: #f5b971;
+}
+
+/* Graph Hero Canvas */
+#graph-card {
+    width: 100%;
+    height: 1fr;
+    content-align: center middle;
+    margin-bottom: 1;
+}
+
+#graph-art {
+    width: auto;
+    height: auto;
+    padding: 0 1;
+}
+
+/* 3-Tile KPI Strip */
+#kpi-row {
+    width: 100%;
+    height: 4;
+}
+
+.kpi-tile {
+    width: 1fr;
+    height: 4;
+    background: #1a1626;
+    border: round #352e4a;
+    padding: 0 1;
+    content-align: center middle;
+}
+
+.kpi-mid {
+    margin: 0 1;
+}
+
+.kpi-label {
+    width: 100%;
+    height: 1;
+    text-align: center;
+    color: #9f95b8;
+}
+
+.kpi-value {
+    width: 100%;
+    height: 1;
+    text-align: center;
+    text-style: bold;
+}
+
+#kpi-notes-val {
+    color: #5eead4;
+}
+
+#kpi-backups-val {
+    color: #f5b971;
+}
+
+#kpi-queue-val {
+    color: #c4b5fd;
+}
+
+/* Right Action Dock */
+#actions-card {
+    width: 100%;
+    height: auto;
+    margin-bottom: 1;
+    padding: 0 1;
+}
+
+#options-list {
+    width: 100%;
+    height: auto;
+    background: #1a1626;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+#options-list > ListItem {
+    background: #1a1626;
+    color: #ede9fe;
+    height: 3;
+    padding: 0 1;
+}
+
+#options-list > ListItem > Label {
+    width: 100%;
+    height: 100%;
+    content-align: left middle;
+    color: #ede9fe;
+}
+
+#options-list > ListItem:hover {
+    background: #251e38;
+}
+
+#options-list > ListItem.-highlight {
+    background: #8b5cf6;
+    color: #ffffff;
+    text-style: bold;
+}
+
+#options-list > ListItem.-highlight > Label {
+    color: #ffffff;
+    text-style: bold;
+}
+
+/* Specs Card */
+#specs-card {
+    width: 100%;
+    height: 1fr;
+    padding: 0 1;
+}
+
+.spec-line {
+    width: 100%;
+    height: 1;
+    color: #ede9fe;
+}
+
+.spec-dim {
+    width: 100%;
+    height: 1;
+    color: #7e7498;
+    margin-top: 1;
+}
+
+/* Config Overlay View */
+#config-card {
+    width: 100%;
+    height: 1fr;
+    padding: 1 2;
+}
+
+/* ── Centered Action Shell (AdressScreen & ProgressScreen) ── */
+#action-shell {
+    width: 100%;
+    height: 1fr;
+    padding: 0 2;
+    align: center middle;
+}
+
+#main-panel {
+    width: 100%;
+    max-width: 78;
+    height: auto;
+    background: #1a1626;
+    border: round #6d53b8;
+    border-title-color: #f5b971;
+    border-title-style: bold;
+    border-title-align: left;
+    border-subtitle-color: #9f95b8;
+    border-subtitle-align: right;
+    padding: 1 2;
+}
+
+.compact-panel {
+    padding: 0 2;
+}
+
+.breadcrumb {
+    width: 100%;
+    height: 1;
+    text-align: center;
+    margin-bottom: 1;
+}
+
+.phase-strip {
+    width: 100%;
+    height: 1;
+    text-align: center;
+    background: #13101d;
+    padding: 0 1;
+    margin-bottom: 1;
+}
+
+.prompt-label {
+    width: 100%;
+    color: #c4b5fd;
+    text-style: bold;
+    margin-bottom: 0;
+}
+
+#path-preview {
+    width: 100%;
+    height: 1;
+    color: #9f95b8;
+    margin-bottom: 1;
+}
+
+#path-preview.preview-ok {
+    color: #5eead4;
+}
+
+#path-preview.preview-miss {
+    color: #f5b971;
+}
+
+/* Inputs */
+Input {
+    width: 100%;
+    height: 3;
+    background: #0f0d16;
+    color: #ede9fe;
+    border: round #3f3659;
+    margin-bottom: 0;
+    padding: 0 1;
+}
+
+Input:focus {
+    border: round #a78bfa;
+    background: #0d0b14;
+}
+
+Input > .input--placeholder {
+    color: #6b6185;
+}
+
+Input > .input--cursor {
+    background: #f5b971;
+    color: #12101a;
+}
+
+/* Errors & Progress Status */
+#error-text {
+    width: 100%;
+    min-height: 1;
+    color: #fb7185;
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+#files-left {
+    width: 100%;
+    height: 1;
+    text-align: center;
+    color: #c4b5fd;
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+#files-left.status-done {
+    color: #5eead4;
+}
+
+#files-left.status-error {
+    color: #fb7185;
+}
+
+#files-bar {
+    width: 100%;
+    margin: 0 0 1 0;
+}
+
+#files-bar > Bar > .bar--bar {
+    color: #a78bfa;
+    background: #28223a;
+}
+
+#files-bar > Bar > .bar--complete {
+    color: #5eead4;
+    background: #28223a;
+}
+
+#files-bar > Bar > .bar--indeterminate {
+    color: #f5b971;
+    background: #28223a;
+}
+
+#files-bar > PercentageStatus {
+    color: #f5b971;
+    text-style: bold;
+    margin-left: 1;
+}
+
+#run-kpis {
+    width: 100%;
+    height: 4;
+    margin-top: 0;
+}
+
+#run-target-line {
+    width: 100%;
+    height: 1;
+    text-align: center;
+    color: #7e7498;
+    margin-top: 0;
+}
+
+/* Buttons */
+.button-row {
+    width: 100%;
+    height: auto;
+    align: center middle;
+    margin-top: 1;
+}
+
+Button {
+    background: #282040;
+    color: #ede9fe;
+    border: round #6d53b8;
+    min-width: 16;
+    height: 3;
+    margin: 0 1;
+    text-style: bold;
+}
+
+Button:hover {
+    background: #352a54;
+    border: round #a78bfa;
+    color: #ffffff;
+}
+
+Button:focus {
+    background: #8b5cf6;
+    border: round #c4b5fd;
+    color: #ffffff;
+}
+
+Button.-active {
+    background: #f5b971;
+    border: round #f5b971;
+    color: #12101a;
+}
+
+#back, #no {
+    background: #1a1626;
+    color: #9f95b8;
+    border: round #352e4a;
+}
+
+#back:hover, #no:hover {
+    color: #fb7185;
+    border: round #fb7185;
+    background: #2a1720;
+}
+
+#back:focus, #no:focus {
+    background: #fb7185;
+    border: round #fda4af;
+    color: #12101a;
+}
+
+#to-option {
+    width: auto;
+    min-width: 24;
+    margin: 0;
+}
+
+#main-panel .button-row {
+    margin-top: 0;
+}
+
+/* Confirm Modal */
+ConfirmScreen {
+    background: rgba(12, 10, 20, 0.82);
+    align: center middle;
+}
+
+#confirm-dialog {
+    width: 58;
+    max-width: 90%;
+    height: auto;
+    background: #1a1626;
+    border: round #a78bfa;
+    border-title-color: #f5b971;
+    border-title-style: bold;
+    border-title-align: left;
+    padding: 1 2;
+}
+
+#confirm-target {
+    width: 100%;
+    background: #0f0d16;
+    color: #ede9fe;
+    border: round #352e4a;
+    padding: 0 1;
+    margin-bottom: 1;
+}
+
+#confirm-meta {
+    width: 100%;
+    height: 1;
+    text-align: center;
+    color: #5eead4;
+    margin-bottom: 1;
+}
+
+#confirm-question {
+    width: 100%;
+    text-align: center;
+    color: #ede9fe;
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+/* Bottom Keycap Bar */
+#keybar {
+    width: 100%;
+    height: 1;
+    background: #171324;
+    border-top: none;
+    padding: 0 2;
+}
+
+#keybar-left {
+    width: 1fr;
+    height: 1;
+}
+
+#keybar-right {
+    width: auto;
+    height: 1;
+    color: #7e7498;
+}
+
+.hidden {
+    display: none;
+}

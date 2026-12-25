@@ -99,7 +99,7 @@ def test_progress_screen(source, monkeypatch):
             await pilot.pause()
             assert "[[notes/b]]" in (source / "a.md").read_text(encoding="utf-8")
             assert app.screen.query_one(ProgressBar).percentage == 1
-            assert "завершена" in str(app.screen.query_one(Static).content)
+            assert "завершена" in str(app.screen.query_one("#files-left", Static).content)
             await pilot.click("#to-option")
             await pilot.pause()
             assert app.screen.query_one("#options-list")

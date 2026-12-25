@@ -1,0 +1,168 @@
+"""Safe local metadata helpers for the ObsidianLinks TUI."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from configuration import (
+    MONGODB_COLLECTION,
+    MONGODB_DB,
+    MONGODB_VECTOR_DIMENSIONS,
+    MONGODB_VECTOR_INDEX,
+)
+from script.others.ai_integr import client as ai_client
+from script.task_queue import STATE_DIR
+
+EMBEDDING_MODEL = "text-embedding-qwen3-embedding-8b"
+SIMILARITY_THRESHOLD = 0.775
+LINKS_LIMIT = 4
+_MAX_SCAN_FILES = 5000
+_MAX_LIVE_DIRS = 80
+
+
+def short_path(raw: str | None, max_len: int = 34) -> str:
+    if not raw:
+        return "not set"
+    text = str(raw).strip()
+    if not text:
+        return "not set"
+    if len(text) <= max_len:
+        return text
+    name = Path(text).name or text
+    if len(name) + 4 >= max_len:
+        return "…" + name[-(max_len - 1) :]
+    keep = max_len - len(name) - 4
+    return f"{text[:keep]}…\\{name}"
+
+
+def short_model(name: str = EMBEDDING_MODEL) -> str:
+    return name.removeprefix("text-embedding-")
+
+
+def _scan_notes(directory: str | None, max_dirs: int | None = None) -> tuple[str, list[str]]:
+    if not directory:
+        return "0", []
+    path = Path(directory)
+    if path.is_file():
+        return ("1", [path.stem]) if path.suffix.lower() == ".md" else ("0", [])
+    if not path.is_dir():
+        return "0", []
+
+    count = 0
+    dirs_seen = 0
+    samples: list[str] = []
+    truncated = False
+    try:
+        for _root, _dirs, files in os.walk(path):
+            dirs_seen += 1
+            if max_dirs is not None and dirs_seen > max_dirs:
+                truncated = True
+                break
+            for name in files:
+                if name.lower().endswith(".md"):
+                    count += 1
+                    if len(samples) < 4:
+                        samples.append(Path(name).stem)
+                    if count >= _MAX_SCAN_FILES:
+                        return f"{_MAX_SCAN_FILES}+", samples
+    except OSError:
+        return "?", samples
+    return (f"{count}+" if truncated else str(count)), samples
+
+
+def preview_target_path(raw: str) -> tuple[bool, str]:
+    text = raw.strip()
+    if not text:
+        return False, "Enter a folder or note path"
+    path = Path(text)
+    if len(text) < 3 or not path.exists():
+        return False, "Path not found on disk"
+    if path.is_file():
+        if path.suffix.lower() == ".md":
+            return True, f"Single markdown note: {path.name}"
+        return True, f"File selected: {path.name}"
+    count, _ = _scan_notes(text, max_dirs=_MAX_LIVE_DIRS)
+    return True, f"Ready — {count} markdown note(s) detected"
+
+
+def _count_checkpoints() -> int:
+    if not STATE_DIR.is_dir():
+        return 0
+    try:
+        return sum(1 for p in STATE_DIR.glob("*.json") if p.is_file())
+    except OSError:
+        return 0
+
+
+def _count_backups(base_dir: str | None) -> int:
+    if not base_dir:
+        return 0
+    backups = Path(base_dir) / "backups"
+    if not backups.is_dir():
+        return 0
+    try:
+        return sum(1 for p in backups.iterdir() if p.is_dir())
+    except OSError:
+        return 0
+
+
+def _trim_node(label: str, limit: int = 12) -> str:
+    clean = label.strip().replace("[", "").replace("]", "")
+    if len(clean) <= limit:
+        return clean
+    return clean[: limit - 1] + "…"
+
+
+def build_graph_art(samples: list[str], target_set: bool) -> str:
+    if not samples:
+        nodes = ["index", "notes", "links", "vault"]
+        hint = "[#7e7498]no notes detected — set TARGET_DIR to scan[/]"
+    else:
+        defaults = ["index", "notes", "links", "vault"]
+        padded = [samples[i] if i < len(samples) else defaults[i] for i in range(4)]
+        nodes = [_trim_node(n, 11) for n in padded]
+        hint = (
+            "[#5eead4]◇ semantic links[/]  [#4c436b]•[/]  "
+            f"[#9f95b8]{'target ready' if target_set else 'using vault preview'}[/]"
+        )
+
+    a, b, c, d = nodes
+    lines = [
+        f"  [#a78bfa]◆[/] [#ede9fe]{a:<11}[/]  [#4c436b]─────[/]  [#f5b971]◇[/] [#ede9fe]{b}[/]",
+        "     [#4c436b]╲              ╱[/]",
+        "      [#a78bfa]╲[/]  [#5eead4]cos ≥ 0.775[/]  [#f5b971]╱[/]",
+        "       [#f5b971]◆[/] [#ede9fe]vector hub[/]",
+        "      [#4c436b]╱              ╲[/]",
+        f"  [#5eead4]◇[/] [#ede9fe]{c:<11}[/]  [#4c436b]─────[/]  [#a78bfa]◆[/] [#ede9fe]{d}[/]",
+        "",
+        f"  {hint}",
+    ]
+    return "\n".join(lines)
+
+
+def get_dashboard_info() -> dict[str, str | int | list[str]]:
+    base_dir = os.getenv("BASE_DIR", "").strip()
+    target_dir = os.getenv("TARGET_DIR", "").strip()
+    endpoint = str(ai_client.base_url).rstrip("/").replace("http://", "").replace("https://", "")
+    vault_name = Path(base_dir).name if base_dir else "unset"
+    scan_dir = target_dir if (target_dir and Path(target_dir).exists()) else base_dir
+    notes_count, samples = _scan_notes(scan_dir, max_dirs=_MAX_LIVE_DIRS)
+    return {
+        "model": EMBEDDING_MODEL,
+        "model_short": short_model(EMBEDDING_MODEL),
+        "endpoint": endpoint,
+        "dimensions": MONGODB_VECTOR_DIMENSIONS,
+        "db": MONGODB_DB or "unset",
+        "collection": MONGODB_COLLECTION or "unset",
+        "index": MONGODB_VECTOR_INDEX or "unset",
+        "base_dir": base_dir,
+        "target_dir": target_dir,
+        "vault_name": vault_name or "unset",
+        "notes_count": notes_count,
+        "samples": samples,
+        "checkpoints": _count_checkpoints(),
+        "backups": _count_backups(base_dir),
+        "similarity": f"≥ {SIMILARITY_THRESHOLD}",
+        "links_limit": str(LINKS_LIMIT),
+    }

@@ -13,4 +13,5 @@ if __name__ == "__main__":
     if not python.is_file():
         python = sys.executable
 
-    raise SystemExit(subprocess.call([str(python), "-m", "tui.app"], cwd=root))
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+    raise SystemExit(subprocess.call([str(python), "-X", "utf8", "-m", "tui.app"], cwd=root, env=env))

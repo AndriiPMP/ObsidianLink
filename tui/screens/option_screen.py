@@ -1,21 +1,195 @@
 from textual.app import ComposeResult
+from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
-from textual.widgets import Label, ListItem, ListView
+from textual.widgets import Label, ListItem, ListView, Static
+
 from tui.screens.adress_screen import AdressScreen
+from tui.ui_info import build_graph_art, get_dashboard_info, short_path
 
-class OptionScreen(Screen): 
 
+def _brand_badges_markup(info: dict) -> str:
+    return (
+        f"[#9f95b8]vault[/] [#ede9fe]{info['vault_name']}[/]  "
+        f"[#352e4a]│[/]  "
+        f"[#5eead4]{info['dimensions']}d[/]  "
+        f"[#352e4a]│[/]  "
+        f"[#f5b971]{info['notes_count']} md[/]"
+    )
+
+
+class OptionScreen(Screen):
+    BINDINGS = [
+        ("c", "toggle_config", "Config"),
+        ("o", "show_overview", "Overview"),
+        ("q", "quit_app", "Quit"),
+    ]
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._showing_config = False
 
     def compose(self) -> ComposeResult:
+        info = get_dashboard_info()
+        yield Horizontal(
+            Static(
+                "[bold #a78bfa]◆[/] [bold #ede9fe]OBSIDIAN[/][bold #f5b971]LINKS[/]  "
+                "[#7e7498]semantic vault linker[/]",
+                id="brand-left",
+            ),
+            Static(_brand_badges_markup(info), id="brand-badges"),
+            id="brand-bar",
+        )
 
-        yield ListView(
-            ListItem(Label("Create links"), id="create-links"),
-            id="options-list",
+        # Left stage: live constellation graph + 3 KPI tiles
+        graph_card = Vertical(
+            Static(
+                build_graph_art(list(info["samples"]), bool(info["target_dir"])),
+                id="graph-art",
+            ),
+            id="graph-card",
+            classes="glass",
+        )
+        graph_card.border_title = "◇ Vault Map"
+        graph_card.border_subtitle = "preview"
+
+        kpi_notes = Vertical(
+            Static("NOTES", classes="kpi-label"),
+            Static(str(info["notes_count"]), id="kpi-notes-val", classes="kpi-value"),
+            classes="kpi-tile",
+        )
+        kpi_backups = Vertical(
+            Static("BACKUPS", classes="kpi-label"),
+            Static(str(info["backups"]), id="kpi-backups-val", classes="kpi-value"),
+            classes="kpi-tile kpi-mid",
+        )
+        queue_count = info["checkpoints"]
+        queue_text = f"{queue_count} resume" if queue_count else "0"
+        kpi_queue = Vertical(
+            Static("QUEUE", classes="kpi-label"),
+            Static(queue_text, id="kpi-queue-val", classes="kpi-value"),
+            classes="kpi-tile",
+        )
+
+        left_stage = Vertical(
+            graph_card,
+            Horizontal(kpi_notes, kpi_backups, kpi_queue, id="kpi-row"),
+            id="left-stage",
+        )
+
+        # Right stage: action dock + system specs
+        actions_card = Vertical(
+            ListView(
+                ListItem(
+                    Label("◆ Create links\n[#e9d5ff]  index & connect notes[/]"),
+                    id="create-links",
+                ),
+                id="options-list",
+            ),
+            id="actions-card",
+            classes="glass glass-accent",
+        )
+        actions_card.border_title = "Actions"
+
+        specs_card = Vertical(
+            Static(f"[#9f95b8]Model   [/] [#c4b5fd]{info['model_short']}[/]", id="spec-model", classes="spec-line"),
+            Static(f"[#9f95b8]Server  [/] [#ede9fe]{info['endpoint']}[/]", id="spec-endpoint", classes="spec-line"),
+            Static(
+                f"[#9f95b8]Vector  [/] [#5eead4]{info['dimensions']}d[/] [#7e7498]• {info['similarity']}[/]",
+                id="spec-vector",
+                classes="spec-line",
+            ),
+            Static(f"[#9f95b8]Store   [/] [#ede9fe]{info['db']}[/]", id="spec-db", classes="spec-line"),
+            Static(f"[#9f95b8]Collec. [/] [#ede9fe]{info['collection']}[/]", id="spec-col", classes="spec-line"),
+            Static(f"[#9f95b8]Index   [/] [#ede9fe]{info['index']}[/]", id="spec-idx", classes="spec-line"),
+            Static("[#7e7498]Press [bold #f5b971]c[/bold #f5b971] for full paths[/]", classes="spec-dim"),
+            id="specs-card",
+            classes="glass",
+        )
+        specs_card.border_title = "Engine"
+
+        right_stage = Vertical(actions_card, specs_card, id="right-stage")
+
+        # Full config view (toggled by 'c')
+        config_card = Vertical(
+            Static(f"[#9f95b8]BASE_DIR   [/] [#ede9fe]{short_path(str(info['base_dir']), 58)}[/]", id="cfg-base", classes="spec-line"),
+            Static(f"[#9f95b8]TARGET_DIR [/] [#ede9fe]{short_path(str(info['target_dir']), 58)}[/]", id="cfg-target", classes="spec-line"),
+            Static(f"[#9f95b8]MODEL      [/] [#c4b5fd]{info['model']}[/]", classes="spec-line"),
+            Static(f"[#9f95b8]ENDPOINT   [/] [#ede9fe]{info['endpoint']}[/]", classes="spec-line"),
+            Static(f"[#9f95b8]MONGODB_DB [/] [#ede9fe]{info['db']}[/]", classes="spec-line"),
+            Static(f"[#9f95b8]COLLECTION [/] [#ede9fe]{info['collection']}[/]", classes="spec-line"),
+            Static(f"[#9f95b8]INDEX      [/] [#ede9fe]{info['index']}[/]", classes="spec-line"),
+            Static(f"[#9f95b8]DIMENSIONS [/] [#5eead4]{info['dimensions']}[/]", classes="spec-line"),
+            Static(f"[#9f95b8]SIMILARITY [/] [#f5b971]{info['similarity']}[/]", classes="spec-line"),
+            Static(f"[#9f95b8]MAX LINKS  [/] [#ede9fe]{info['links_limit']} per note[/]", classes="spec-line"),
+            Static("", classes="spec-line"),
+            Static("[#7e7498]Read-only view from .env & configuration.py — press [bold #f5b971]c[/bold #f5b971] or [bold #f5b971]o[/bold #f5b971] to return[/]", classes="spec-dim"),
+            id="config-card",
+            classes="glass glass-accent hidden",
+        )
+        config_card.border_title = "◇ Full Configuration"
+        config_card.border_subtitle = "read-only"
+
+        yield Horizontal(left_stage, right_stage, config_card, id="stage")
+        yield Horizontal(
+            Static(
+                "[on #282040][#f5b971] Enter [/][/] [#9f95b8]Launch[/]   "
+                "[on #282040][#f5b971] c [/][/] [#9f95b8]Config[/]   "
+                "[on #282040][#f5b971] q [/][/] [#9f95b8]Quit[/]",
+                id="keybar-left",
+            ),
+            Static("[#5eead4]◇[/] local mode", id="keybar-right"),
+            id="keybar",
         )
 
     def on_mount(self) -> None:
-        self.query_one("#options-list", ListView).index = 0
-    
+        options = self.query_one("#options-list", ListView)
+        options.index = 0
+        options.focus()
+
+    def on_screen_resume(self) -> None:
+        self._refresh_info()
+        self.action_show_overview()
+        options = self.query_one("#options-list", ListView)
+        options.index = 0
+        options.focus()
+
+    def _refresh_info(self) -> None:
+        info = get_dashboard_info()
+        self.query_one("#brand-badges", Static).update(_brand_badges_markup(info))
+        self.query_one("#graph-art", Static).update(
+            build_graph_art(list(info["samples"]), bool(info["target_dir"]))
+        )
+        self.query_one("#kpi-notes-val", Static).update(str(info["notes_count"]))
+        self.query_one("#kpi-backups-val", Static).update(str(info["backups"]))
+        qc = info["checkpoints"]
+        self.query_one("#kpi-queue-val", Static).update(f"{qc} resume" if qc else "0")
+        self.query_one("#cfg-base", Static).update(
+            f"[#9f95b8]BASE_DIR   [/] [#ede9fe]{short_path(str(info['base_dir']), 58)}[/]"
+        )
+        self.query_one("#cfg-target", Static).update(
+            f"[#9f95b8]TARGET_DIR [/] [#ede9fe]{short_path(str(info['target_dir']), 58)}[/]"
+        )
+
+    def _apply_view(self, show_config: bool) -> None:
+        self._showing_config = show_config
+        self.query_one("#left-stage").set_class(show_config, "hidden")
+        self.query_one("#right-stage").set_class(show_config, "hidden")
+        self.query_one("#config-card").set_class(not show_config, "hidden")
+        self.query_one("#keybar-right", Static).update(
+            "[#f5b971]◇[/] config view" if show_config else "[#5eead4]◇[/] local mode"
+        )
+        if not show_config:
+            self.query_one("#options-list", ListView).focus()
+
+    def action_toggle_config(self) -> None:
+        self._apply_view(not self._showing_config)
+
+    def action_show_overview(self) -> None:
+        self._apply_view(False)
+
+    def action_quit_app(self) -> None:
+        self.app.exit()
+
     def on_list_view_selected(self, event: ListView.Selected) -> None:
         if event.item.id == "create-links":
             self.app.push_screen(AdressScreen(action="create-links"))
