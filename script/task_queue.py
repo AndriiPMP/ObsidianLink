@@ -1,6 +1,7 @@
 """Process files in order and resume an interrupted run from disk."""
 
 import json
+import time
 from hashlib import sha256
 from pathlib import Path
 
@@ -9,9 +10,23 @@ STATE_DIR = Path(__file__).resolve().parents[1] / ".queue"
 
 
 def _save(path, value):
+    payload = json.dumps(value, ensure_ascii=False)
     temp = path.with_suffix(".tmp")
-    temp.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
-    temp.replace(path)
+    temp.write_text(payload, encoding="utf-8")
+    # On Windows, antivirus or file watchers can briefly lock the target file.
+    for attempt in range(10):
+        try:
+            temp.replace(path)
+            return
+        except PermissionError:
+            if attempt == 9:
+                break
+            time.sleep(0.02 * (attempt + 1))
+    path.write_text(payload, encoding="utf-8")
+    try:
+        temp.unlink(missing_ok=True)
+    except OSError:
+        pass
 
 
 def run_tasks(name, directories, tasks, steps, on_progress=None):

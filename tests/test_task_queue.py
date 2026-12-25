@@ -70,6 +70,29 @@ def test_index_then_link_and_backup(source, monkeypatch):
         assert backup.read_text(encoding="utf-8") == name
 
 
+def test_save_retries_on_windows_permission_error(tmp_path, monkeypatch):
+    target = tmp_path / "state.done"
+    target.write_text("1", encoding="utf-8")
+    attempts = 0
+    real_replace = type(target).replace
+
+    def flaky_replace(self, dst):
+        nonlocal attempts
+        attempts += 1
+        if attempts < 3:
+            raise PermissionError(5, "Access is denied")
+        return real_replace(self, dst)
+
+    monkeypatch.setattr(type(target), "replace", flaky_replace)
+    monkeypatch.setattr(task_queue.time, "sleep", lambda _s: None)
+
+    task_queue._save(target, 2)
+
+    assert attempts == 3
+    assert target.read_text(encoding="utf-8") == "2"
+    assert not target.with_suffix(".tmp").exists()
+
+
 def test_empty_queue(source, monkeypatch):
     monkeypatch.setattr(links, "create_collection_if_not_exists", Mock())
     report = Mock()
