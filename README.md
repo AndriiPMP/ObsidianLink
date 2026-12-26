@@ -43,6 +43,8 @@ Example:
 ```env
 BASE_DIR=/path/to/your/obsidian/vault
 TARGET_DIR=/path/to/notes/to/process
+STORE_FILES=/path/to/notes/used/for/links
+EMBEDDING_MODEL=text-embedding-qwen3-embedding-8b
 # Optional: custom path for the local SQLite vector store (default: data/vectors.db)
 VECTOR_DB_PATH=/path/to/vectors.db
 ```

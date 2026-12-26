@@ -11,3 +11,4 @@ VECTOR_DIMENSIONS = int(
 )
 SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.775"))
 LINKS_LIMIT = int(os.getenv("LINKS_LIMIT", "4"))
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-qwen3-embedding-8b").strip()

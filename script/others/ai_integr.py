@@ -1,4 +1,7 @@
+import os
 from openai import OpenAI
+
+import configuration
 
 client = OpenAI (
     base_url="http://127.0.0.1:1234/v1", 
@@ -7,9 +10,11 @@ client = OpenAI (
 
 def generate_embedding(text):
 
+    model = os.getenv("EMBEDDING_MODEL", "").strip() or configuration.EMBEDDING_MODEL
+
     responce = client.embeddings.create( 
 
-        model="text-embedding-qwen3-embedding-8b",
+        model=model,
 
         input=text
     )

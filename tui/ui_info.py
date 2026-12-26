@@ -10,7 +10,6 @@ from script.others.ai_integr import client as ai_client
 from script.storage.vector_store import count_documents
 from script.task_queue import STATE_DIR
 
-EMBEDDING_MODEL = "text-embedding-qwen3-embedding-8b"
 _MAX_SCAN_FILES = 5000
 _MAX_LIVE_DIRS = 80
 
@@ -30,8 +29,9 @@ def short_path(raw: str | None, max_len: int = 34) -> str:
     return f"{text[:keep]}…\\{name}"
 
 
-def short_model(name: str = EMBEDDING_MODEL) -> str:
-    return name.removeprefix("text-embedding-")
+def short_model(name: str | None = None) -> str:
+    value = name if name is not None else configuration.EMBEDDING_MODEL
+    return value.removeprefix("text-embedding-")
 
 
 def _scan_notes(directory: str | None, max_dirs: int | None = None) -> tuple[str, list[str]]:
@@ -138,14 +138,15 @@ def build_graph_art(samples: list[str], target_set: bool) -> str:
 def get_dashboard_info() -> dict[str, str | int | list[str]]:
     base_dir = os.getenv("BASE_DIR", "").strip()
     target_dir = os.getenv("TARGET_DIR", "").strip()
+    model = os.getenv("EMBEDDING_MODEL", "").strip() or configuration.EMBEDDING_MODEL
     db_path = os.getenv("VECTOR_DB_PATH", "").strip() or str(configuration.VECTOR_DB_PATH)
     endpoint = str(ai_client.base_url).rstrip("/").replace("http://", "").replace("https://", "")
     vault_name = Path(base_dir).name if base_dir else "unset"
     scan_dir = target_dir if (target_dir and Path(target_dir).exists()) else base_dir
     notes_count, samples = _scan_notes(scan_dir, max_dirs=_MAX_LIVE_DIRS)
     return {
-        "model": EMBEDDING_MODEL,
-        "model_short": short_model(EMBEDDING_MODEL),
+        "model": model,
+        "model_short": short_model(model),
         "endpoint": endpoint,
         "dimensions": configuration.VECTOR_DIMENSIONS,
         "engine": "SQLite + NumPy",

@@ -9,8 +9,10 @@ from textual.widgets import Button, Input, Static
 
 from script import check_store_files as csf
 from script.others import set_base_dir as sbd
+from script.storage import index_note, vector_store
 from tui.app import ObsidianAuto
 from tui.screens.option_screen import OptionScreen
+from tui.screens.progress_screen import ProgressScreen
 from tui.screens.warnings.base_dir_warning import BaseDirWarningScreen
 from tui.screens.warnings.store_files_warning import StoreFilesWarningScreen
 
@@ -52,10 +54,12 @@ def test_startup_warning_screen_flow(tmp_path, monkeypatch):
     fake_env = tmp_path / ".env"
     fake_env.write_text("STORE_FILES=\n", encoding="utf-8")
 
+    db_path = tmp_path / "vectors.db"
     monkeypatch.setenv("STORE_FILES", "")
     monkeypatch.setenv("BASE_DIR", str(tmp_path))
-    monkeypatch.setenv("VECTOR_DB_PATH", str(tmp_path / "vectors.db"))
+    monkeypatch.setenv("VECTOR_DB_PATH", str(db_path))
     monkeypatch.setattr(csf, "ENV_PATH", fake_env)
+    monkeypatch.setattr(index_note, "generate_embedding", lambda text: [1.0, 0.0])
 
     async def run():
         app = ObsidianAuto()
@@ -86,15 +90,26 @@ def test_startup_warning_screen_flow(tmp_path, monkeypatch):
             assert isinstance(app.screen, StoreFilesWarningScreen)
             assert str(app.screen.query_one("#error-text", Static).content)
 
-            # Valid directory saves to .env and returns to OptionScreen
+            # Valid directory launches ProgressScreen, builds embeddings, saves STORE_FILES
             inp.value = f'"{folder}"'
             await pilot.pause()
             await pilot.click("#confirm-store-files")
             await pilot.pause()
 
-            assert isinstance(app.screen, OptionScreen)
+            assert isinstance(app.screen, ProgressScreen)
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+
             assert os.environ["STORE_FILES"] == str(folder.resolve())
             assert dotenv_values(fake_env)["STORE_FILES"] == str(folder.resolve())
+            assert vector_store.count_documents(db_path) == 1
+            to_menu = app.screen.query_one("#to-option", Button)
+            assert str(to_menu.label) == "Вернуться в меню"
+
+            await pilot.click("#to-option")
+            await pilot.pause()
+            assert isinstance(app.screen, OptionScreen)
+            assert "1 notes" in str(app.screen.query_one("#spec-idx", Static).content)
 
     asyncio.run(run())
 
@@ -118,14 +133,17 @@ def test_startup_warnings_run_sequentially_without_overlap(tmp_path, monkeypatch
     vault.mkdir()
     notes = vault / "Notes"
     notes.mkdir()
+    (notes / "a.md").write_text("alpha", encoding="utf-8")
     fake_env = tmp_path / ".env"
     fake_env.write_text("BASE_DIR=\nSTORE_FILES=\n", encoding="utf-8")
+    db_path = tmp_path / "vectors.db"
 
     monkeypatch.setenv("BASE_DIR", "")
     monkeypatch.setenv("STORE_FILES", "")
-    monkeypatch.setenv("VECTOR_DB_PATH", str(tmp_path / "vectors.db"))
+    monkeypatch.setenv("VECTOR_DB_PATH", str(db_path))
     monkeypatch.setattr(sbd, "ENV_PATH", fake_env)
     monkeypatch.setattr(csf, "ENV_PATH", fake_env)
+    monkeypatch.setattr(index_note, "generate_embedding", lambda text: [0.6, 0.8])
 
     async def run():
         app = ObsidianAuto()
@@ -157,15 +175,27 @@ def test_startup_warnings_run_sequentially_without_overlap(tmp_path, monkeypatch
             await pilot.click("#confirm-store-files")
             await pilot.pause()
 
-            # Step 3: Both checks passed -> normal OptionScreen
+            # Step 3: ProgressScreen runs embeddings and finishes with "Вернуться в меню"
+            assert isinstance(app.screen, ProgressScreen)
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            assert vector_store.count_documents(db_path) == 1
+            to_menu = app.screen.query_one("#to-option", Button)
+            assert str(to_menu.label) == "Вернуться в меню"
+
+            await pilot.click("#to-option")
+            await pilot.pause()
+
+            # Step 4: Both checks passed -> normal OptionScreen
             assert isinstance(app.screen, OptionScreen)
             assert not any(
-                isinstance(s, (BaseDirWarningScreen, StoreFilesWarningScreen))
+                isinstance(s, (BaseDirWarningScreen, StoreFilesWarningScreen, ProgressScreen))
                 for s in app.screen_stack
             )
             assert dotenv_values(fake_env)["BASE_DIR"] == str(vault.resolve())
             assert dotenv_values(fake_env)["STORE_FILES"] == str(notes.resolve())
             assert "Obsidian Vault" in str(app.screen.query_one("#brand-badges", Static).content)
+            assert "1 notes" in str(app.screen.query_one("#spec-idx", Static).content)
 
     asyncio.run(run())
 

@@ -3,7 +3,10 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Input, Label, Static
 
-from script.check_store_files import set_store_files, validate_store_files
+from script.check_store_files import validate_store_files
+from script.others.set_base_dir import normalize_dir_path
+from script.rebuild_store_files import rebuild_store_files
+from tui.screens.progress_screen import ProgressScreen
 from tui.ui_info import get_dashboard_info
 
 
@@ -106,11 +109,24 @@ class StoreFilesWarningScreen(Screen[bool]):
     def _submit(self) -> None:
         raw_value = self.query_one("#store-files-input", Input).value
         error = self.query_one("#error-text", Static)
-        try:
-            set_store_files(raw_value)
-        except ValueError as exc:
-            error.update(str(exc))
+        ok, message = validate_store_files(raw_value)
+        if not ok:
+            error.update(message)
             return
 
         error.update("")
-        self.dismiss(True)
+        cleaned = normalize_dir_path(raw_value)
+
+        def job(on_progress=None):
+            return rebuild_store_files(cleaned, on_progress=on_progress)
+
+        self.app.push_screen(
+            ProgressScreen(
+                job,
+                title="◆ Build Store",
+                mode="index",
+                target_path=cleaned,
+                finish_button_label="Вернуться в меню",
+                return_to_settings=False,
+            )
+        )
