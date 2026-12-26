@@ -4,6 +4,7 @@ from textual.screen import Screen
 from textual.widgets import Label, ListItem, ListView, Static
 
 from tui.screens.adress_screen import AdressScreen
+from tui.screens.settings_screen import SettingsView
 from tui.ui_info import build_graph_art, get_dashboard_info, short_path
 
 
@@ -21,12 +22,14 @@ class OptionScreen(Screen):
     BINDINGS = [
         ("c", "toggle_config", "Config"),
         ("o", "show_overview", "Overview"),
+        ("escape", "close_settings", "Back"),
         ("q", "quit_app", "Quit"),
     ]
 
     def __init__(self) -> None:
         super().__init__()
         self._showing_config = False
+        self._showing_settings = False
 
     def compose(self) -> ComposeResult:
         info = get_dashboard_info()
@@ -40,12 +43,13 @@ class OptionScreen(Screen):
             id="brand-bar",
         )
 
-        # Left stage: live constellation graph + 3 KPI tiles
+        # Left stage: live constellation graph / settings list + 3 KPI tiles
         graph_card = Vertical(
             Static(
                 build_graph_art(list(info["samples"]), bool(info["target_dir"])),
                 id="graph-art",
             ),
+            SettingsView(id="settings-view", classes="hidden"),
             id="graph-card",
             classes="glass",
         )
@@ -82,6 +86,10 @@ class OptionScreen(Screen):
                 ListItem(
                     Label("◆ Create links\n[#e9d5ff]  index & connect notes[/]"),
                     id="create-links",
+                ),
+                ListItem(
+                    Label("◇ Settings\n[#e9d5ff]  vault & app settings[/]"),
+                    id="settings",
                 ),
                 id="options-list",
             ),
@@ -170,26 +178,49 @@ class OptionScreen(Screen):
             f"[#9f95b8]TARGET_DIR [/] [#ede9fe]{short_path(str(info['target_dir']), 58)}[/]"
         )
 
-    def _apply_view(self, show_config: bool) -> None:
+    def _apply_view(self, show_config: bool, show_settings: bool = False) -> None:
         self._showing_config = show_config
+        self._showing_settings = show_settings and not show_config
         self.query_one("#left-stage").set_class(show_config, "hidden")
         self.query_one("#right-stage").set_class(show_config, "hidden")
         self.query_one("#config-card").set_class(not show_config, "hidden")
-        self.query_one("#keybar-right", Static).update(
-            "[#f5b971]◇[/] config view" if show_config else "[#5eead4]◇[/] local mode"
-        )
-        if not show_config:
-            self.query_one("#options-list", ListView).focus()
+
+        graph_card = self.query_one("#graph-card", Vertical)
+        self.query_one("#graph-art").set_class(self._showing_settings, "hidden")
+        self.query_one("#settings-view").set_class(not self._showing_settings, "hidden")
+
+        if self._showing_settings:
+            graph_card.border_title = "◇ Settings"
+            graph_card.border_subtitle = "Esc to close"
+            self.query_one("#keybar-right", Static).update("[#f5b971]◇[/] settings")
+            self.query_one("#settings-view", SettingsView).focus_first()
+        else:
+            graph_card.border_title = "◇ Vault Map"
+            graph_card.border_subtitle = "preview"
+            self.query_one("#keybar-right", Static).update(
+                "[#f5b971]◇[/] config view" if show_config else "[#5eead4]◇[/] local mode"
+            )
+            if not show_config:
+                self.query_one("#options-list", ListView).focus()
 
     def action_toggle_config(self) -> None:
         self._apply_view(not self._showing_config)
 
     def action_show_overview(self) -> None:
-        self._apply_view(False)
+        self._apply_view(False, show_settings=False)
+
+    def action_close_settings(self) -> None:
+        if self._showing_settings:
+            self._apply_view(False, show_settings=False)
 
     def action_quit_app(self) -> None:
         self.app.exit()
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
-        if event.item.id == "create-links":
-            self.app.push_screen(AdressScreen(action="create-links"))
+        if event.list_view.id == "options-list":
+            if event.item.id == "create-links":
+                self.app.push_screen(AdressScreen(action="create-links"))
+            elif event.item.id == "settings":
+                self._apply_view(False, show_settings=True)
+        elif event.list_view.id == "settings-list":
+            self.query_one("#settings-view", SettingsView).handle_selection(event.item.id)

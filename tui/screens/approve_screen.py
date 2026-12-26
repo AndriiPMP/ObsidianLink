@@ -9,16 +9,29 @@ from tui.ui_info import preview_target_path
 class ConfirmScreen(ModalScreen[bool]):
     BINDINGS = [("escape", "cancel", "Cancel")]
 
-    def __init__(self, target_dir: str) -> None:
+    def __init__(
+        self,
+        target_dir: str,
+        *,
+        title: str = "◇ Confirm Run",
+        question: str = "Start processing?",
+        summary: str | None = None,
+    ) -> None:
         super().__init__()
         self.target_dir = target_dir
+        self._title = title
+        self._question = question
+        self._summary = summary
 
     def compose(self) -> ComposeResult:
-        _ok, summary = preview_target_path(self.target_dir)
+        if self._summary is None:
+            _ok, summary = preview_target_path(self.target_dir)
+        else:
+            summary = self._summary
         dialog = Vertical(
             Label(self.target_dir, id="confirm-target", markup=False),
             Static(summary, id="confirm-meta", markup=False),
-            Static("Start processing?", id="confirm-question"),
+            Static(self._question, id="confirm-question"),
             Horizontal(
                 Button("Yes", id="yes"),
                 Button("No", id="no"),
@@ -26,7 +39,7 @@ class ConfirmScreen(ModalScreen[bool]):
             ),
             id="confirm-dialog",
         )
-        dialog.border_title = "◇ Confirm Run"
+        dialog.border_title = self._title
         yield dialog
 
     def on_mount(self) -> None:
