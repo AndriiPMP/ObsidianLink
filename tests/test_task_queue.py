@@ -6,7 +6,7 @@ from textual.widgets import Input, ProgressBar, Static
 
 from script import task_queue
 from script.assembled import assembled_create_links as links
-from script.mongo import mongo_get_vector, mongo_search
+from script.storage import index_note, link_note
 from tui.app import ObsidianAuto
 
 
@@ -16,6 +16,7 @@ def source(tmp_path, monkeypatch):
     folder.mkdir()
     monkeypatch.setenv("BASE_DIR", str(tmp_path))
     monkeypatch.setenv("TARGET_DIR", str(folder))
+    monkeypatch.setenv("VECTOR_DB_PATH", str(tmp_path / "vectors.db"))
     monkeypatch.setattr(task_queue, "STATE_DIR", tmp_path / ".queue")
     return folder
 
@@ -49,16 +50,8 @@ def test_resume_in_second_pass_and_keep_original_order(source):
 def test_index_then_link_and_backup(source, monkeypatch):
     for name in ("один", "два"):
         (source / f"{name}.md").write_text(name, encoding="utf-8")
-    monkeypatch.setattr(links, "create_collection_if_not_exists", Mock())
-    monkeypatch.setattr(mongo_get_vector, "generate_embedding", lambda text: [0.5])
-    documents = []
-
-    def search(client, collection_name, content, limit):
-        assert len(documents) == 2
-        return documents
-
-    monkeypatch.setattr(mongo_get_vector, "add_document", lambda **doc: documents.append(doc))
-    monkeypatch.setattr(mongo_search, "search_similar", search)
+    monkeypatch.setattr(index_note, "generate_embedding", lambda text: [0.5, 0.5])
+    monkeypatch.setattr(link_note, "generate_embedding", lambda text: [0.5, 0.5])
     progress = []
     links.create_links(lambda done, total: progress.append((done, total)))
 
@@ -93,8 +86,7 @@ def test_save_retries_on_windows_permission_error(tmp_path, monkeypatch):
     assert not target.with_suffix(".tmp").exists()
 
 
-def test_empty_queue(source, monkeypatch):
-    monkeypatch.setattr(links, "create_collection_if_not_exists", Mock())
+def test_empty_queue(source):
     report = Mock()
     links.create_links(report)
     report.assert_called_once_with(0, 0)
@@ -105,11 +97,8 @@ def test_progress_screen(source, monkeypatch):
     monkeypatch.chdir(source.parent)  # Keep the TUI's .env file in the test directory.
     (source / "a.md").write_text("first", encoding="utf-8")
     (source / "b.md").write_text("second", encoding="utf-8")
-    monkeypatch.setattr(links, "create_collection_if_not_exists", Mock())
-    monkeypatch.setattr(mongo_get_vector, "generate_embedding", lambda text: [0.5])
-    documents = []
-    monkeypatch.setattr(mongo_get_vector, "add_document", lambda **doc: documents.append(doc))
-    monkeypatch.setattr(mongo_search, "search_similar", lambda *args: documents)
+    monkeypatch.setattr(index_note, "generate_embedding", lambda text: [0.5, 0.5])
+    monkeypatch.setattr(link_note, "generate_embedding", lambda text: [0.5, 0.5])
 
     async def run():
         app = ObsidianAuto()

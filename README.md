@@ -11,7 +11,8 @@ The main goal of ObsidianLinks is to automate this process using local embedding
 - Automatic creation of Obsidian-compatible links
 - TUI interface for easier interaction
 - Works with an existing Obsidian vault
-- MongoDB / MongoDB Atlas support
+- Local SQLite + NumPy vector storage (no external database or Docker needed)
+- Automatic pruning of stale paths when notes are moved or deleted
 - Local progress checkpoints for interrupted runs
 
 ## How It Works
@@ -27,9 +28,8 @@ This helps create a more connected knowledge base without manually searching thr
 
 Before running the project, make sure you have:
 
-- Python installed
+- Python installed (with `numpy`)
 - A local OpenAI-compatible server for embeddings (configured in `script/others/ai_integr.py`)
-- MongoDB Atlas configured, or a local MongoDB instance for development
 - An existing Obsidian vault
 
 ## Environment Configuration
@@ -43,6 +43,8 @@ Example:
 ```env
 BASE_DIR=/path/to/your/obsidian/vault
 TARGET_DIR=/path/to/notes/to/process
+# Optional: custom path for the local SQLite vector store (default: data/vectors.db)
+VECTOR_DB_PATH=/path/to/vectors.db
 ```
 
 In VS Code, open `main.py` and click **Run Python File**. The launcher uses the

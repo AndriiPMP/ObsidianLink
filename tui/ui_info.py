@@ -5,18 +5,12 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from configuration import (
-    MONGODB_COLLECTION,
-    MONGODB_DB,
-    MONGODB_VECTOR_DIMENSIONS,
-    MONGODB_VECTOR_INDEX,
-)
+import configuration
 from script.others.ai_integr import client as ai_client
+from script.storage.vector_store import count_documents
 from script.task_queue import STATE_DIR
 
 EMBEDDING_MODEL = "text-embedding-qwen3-embedding-8b"
-SIMILARITY_THRESHOLD = 0.775
-LINKS_LIMIT = 4
 _MAX_SCAN_FILES = 5000
 _MAX_LIVE_DIRS = 80
 
@@ -144,6 +138,7 @@ def build_graph_art(samples: list[str], target_set: bool) -> str:
 def get_dashboard_info() -> dict[str, str | int | list[str]]:
     base_dir = os.getenv("BASE_DIR", "").strip()
     target_dir = os.getenv("TARGET_DIR", "").strip()
+    db_path = os.getenv("VECTOR_DB_PATH", "").strip() or str(configuration.VECTOR_DB_PATH)
     endpoint = str(ai_client.base_url).rstrip("/").replace("http://", "").replace("https://", "")
     vault_name = Path(base_dir).name if base_dir else "unset"
     scan_dir = target_dir if (target_dir and Path(target_dir).exists()) else base_dir
@@ -152,10 +147,11 @@ def get_dashboard_info() -> dict[str, str | int | list[str]]:
         "model": EMBEDDING_MODEL,
         "model_short": short_model(EMBEDDING_MODEL),
         "endpoint": endpoint,
-        "dimensions": MONGODB_VECTOR_DIMENSIONS,
-        "db": MONGODB_DB or "unset",
-        "collection": MONGODB_COLLECTION or "unset",
-        "index": MONGODB_VECTOR_INDEX or "unset",
+        "dimensions": configuration.VECTOR_DIMENSIONS,
+        "engine": "SQLite + NumPy",
+        "db_name": Path(db_path).name,
+        "db_path": db_path,
+        "indexed_count": count_documents(db_path),
         "base_dir": base_dir,
         "target_dir": target_dir,
         "vault_name": vault_name or "unset",
@@ -163,6 +159,6 @@ def get_dashboard_info() -> dict[str, str | int | list[str]]:
         "samples": samples,
         "checkpoints": _count_checkpoints(),
         "backups": _count_backups(base_dir),
-        "similarity": f"≥ {SIMILARITY_THRESHOLD}",
-        "links_limit": str(LINKS_LIMIT),
+        "similarity": f"≥ {configuration.SIMILARITY_THRESHOLD}",
+        "links_limit": str(configuration.LINKS_LIMIT),
     }

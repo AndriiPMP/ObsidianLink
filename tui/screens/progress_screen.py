@@ -26,7 +26,7 @@ class ProgressScreen(Screen):
                 id="brand-left",
             ),
             Static(
-                f"[#9f95b8]col[/] [#ede9fe]{info['collection']}[/]  "
+                f"[#9f95b8]store[/] [#ede9fe]{info['db_name']}[/]  "
                 f"[#352e4a]│[/]  "
                 f"[#5eead4]{info['dimensions']}d[/]",
                 id="brand-badges",

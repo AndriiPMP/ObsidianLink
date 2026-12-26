@@ -106,9 +106,9 @@ class OptionScreen(Screen):
                 id="spec-vector",
                 classes="spec-line",
             ),
-            Static(f"[#9f95b8]Store   [/] [#ede9fe]{info['db']}[/]", id="spec-db", classes="spec-line"),
-            Static(f"[#9f95b8]Collec. [/] [#ede9fe]{info['collection']}[/]", id="spec-col", classes="spec-line"),
-            Static(f"[#9f95b8]Index   [/] [#ede9fe]{info['index']}[/]", id="spec-idx", classes="spec-line"),
+            Static(f"[#9f95b8]Store   [/] [#ede9fe]{info['engine']}[/]", id="spec-db", classes="spec-line"),
+            Static(f"[#9f95b8]File    [/] [#ede9fe]{info['db_name']}[/]", id="spec-col", classes="spec-line"),
+            Static(f"[#9f95b8]Indexed [/] [#5eead4]{info['indexed_count']} notes[/]", id="spec-idx", classes="spec-line"),
             Static("[#7e7498]Press [bold #f5b971]c[/bold #f5b971] for full paths[/]", classes="spec-dim"),
             id="specs-card",
             classes="glass",
@@ -123,9 +123,9 @@ class OptionScreen(Screen):
             Static(f"[#9f95b8]TARGET_DIR [/] [#ede9fe]{short_path(str(info['target_dir']), 58)}[/]", id="cfg-target", classes="spec-line"),
             Static(f"[#9f95b8]MODEL      [/] [#c4b5fd]{info['model']}[/]", classes="spec-line"),
             Static(f"[#9f95b8]ENDPOINT   [/] [#ede9fe]{info['endpoint']}[/]", classes="spec-line"),
-            Static(f"[#9f95b8]MONGODB_DB [/] [#ede9fe]{info['db']}[/]", classes="spec-line"),
-            Static(f"[#9f95b8]COLLECTION [/] [#ede9fe]{info['collection']}[/]", classes="spec-line"),
-            Static(f"[#9f95b8]INDEX      [/] [#ede9fe]{info['index']}[/]", classes="spec-line"),
+            Static(f"[#9f95b8]ENGINE     [/] [#ede9fe]{info['engine']}[/]", classes="spec-line"),
+            Static(f"[#9f95b8]VECTOR_DB  [/] [#ede9fe]{short_path(str(info['db_path']), 58)}[/]", id="cfg-db", classes="spec-line"),
+            Static(f"[#9f95b8]INDEXED    [/] [#5eead4]{info['indexed_count']} notes[/]", id="cfg-indexed", classes="spec-line"),
             Static(f"[#9f95b8]DIMENSIONS [/] [#5eead4]{info['dimensions']}[/]", classes="spec-line"),
             Static(f"[#9f95b8]SIMILARITY [/] [#f5b971]{info['similarity']}[/]", classes="spec-line"),
             Static(f"[#9f95b8]MAX LINKS  [/] [#ede9fe]{info['links_limit']} per note[/]", classes="spec-line"),
@@ -171,6 +171,12 @@ class OptionScreen(Screen):
         self.query_one("#kpi-backups-val", Static).update(str(info["backups"]))
         qc = info["checkpoints"]
         self.query_one("#kpi-queue-val", Static).update(f"{qc} resume" if qc else "0")
+        self.query_one("#spec-idx", Static).update(
+            f"[#9f95b8]Indexed [/] [#5eead4]{info['indexed_count']} notes[/]"
+        )
+        self.query_one("#cfg-indexed", Static).update(
+            f"[#9f95b8]INDEXED    [/] [#5eead4]{info['indexed_count']} notes[/]"
+        )
         self.query_one("#cfg-base", Static).update(
             f"[#9f95b8]BASE_DIR   [/] [#ede9fe]{short_path(str(info['base_dir']), 58)}[/]"
         )

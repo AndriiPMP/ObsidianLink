@@ -1,14 +1,13 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
-from pymongo import MongoClient
-from pymongo.server_api import ServerApi
 
 load_dotenv()
 
-MONGODB_URI = os.getenv("MONGODB_URI")
-MONGODB_DB = os.getenv("MONGODB_DB", "obsidian_base")
-MONGODB_COLLECTION = os.getenv("MONGODB_COLLECTION", "obsidian_base")
-MONGODB_VECTOR_INDEX = os.getenv("MONGODB_VECTOR_INDEX", "obsidian_vector_index")
-MONGODB_VECTOR_DIMENSIONS = int(os.getenv("MONGODB_VECTOR_DIMENSIONS", "4096"))
-
-mongo_client = MongoClient(MONGODB_URI, server_api=ServerApi("1"))
+PROJECT_ROOT = Path(__file__).resolve().parent
+VECTOR_DB_PATH = Path(os.getenv("VECTOR_DB_PATH", str(PROJECT_ROOT / "data" / "vectors.db")))
+VECTOR_DIMENSIONS = int(
+    os.getenv("VECTOR_DIMENSIONS", os.getenv("MONGODB_VECTOR_DIMENSIONS", "4096"))
+)
+SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.775"))
+LINKS_LIMIT = int(os.getenv("LINKS_LIMIT", "4"))
