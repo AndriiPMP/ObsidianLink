@@ -5,11 +5,13 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Input, Label, Static
 
+from script.check_embedding_model import is_embedding_model_running
 from script.check_store_files import validate_store_files
 from script.others.set_base_dir import normalize_dir_path
 from script.rebuild_store_files import rebuild_store_files
 from tui.screens.approve_screen import ConfirmScreen
 from tui.screens.progress_screen import ProgressScreen
+from tui.screens.warnings.embedding_warning import EmbeddingWarningScreen
 from tui.ui_info import get_dashboard_info
 
 
@@ -117,6 +119,11 @@ class StoreFilesScreen(Screen):
 
     def on_confirm(self, confirmed: bool) -> None:
         if not confirmed:
+            return
+
+        model_ok, reason = is_embedding_model_running()
+        if not model_ok:
+            self.app.push_screen(EmbeddingWarningScreen(reason=reason))
             return
 
         cleaned = normalize_dir_path(self.query_one("#store-files", Input).value)

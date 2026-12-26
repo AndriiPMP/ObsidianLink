@@ -102,6 +102,7 @@ def test_settings_new_store_files_tui_flow(tmp_path, monkeypatch):
     monkeypatch.setenv("VECTOR_DB_PATH", str(db_path))
     monkeypatch.setattr(csf, "ENV_PATH", fake_env)
     monkeypatch.setattr(index_note, "generate_embedding", lambda text: [1.0, 0.0])
+    monkeypatch.setattr("tui.screens.store_files_screen.is_embedding_model_running", lambda: (True, ""))
 
     async def run():
         app = ObsidianAuto()
@@ -207,6 +208,7 @@ def test_settings_reload_store_files_returns_to_settings(tmp_path, monkeypatch):
     monkeypatch.setenv("STORE_FILES", str(store))
     monkeypatch.setenv("VECTOR_DB_PATH", str(db_path))
     monkeypatch.setattr(index_note, "generate_embedding", lambda text: [1.0, 0.0])
+    monkeypatch.setattr("tui.screens.settings_screen.is_embedding_model_running", lambda: (True, ""))
 
     async def run():
         app = ObsidianAuto()

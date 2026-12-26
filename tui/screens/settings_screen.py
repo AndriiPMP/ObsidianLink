@@ -2,12 +2,14 @@ from textual.app import ComposeResult
 from textual.containers import Vertical
 from textual.widgets import Label, ListItem, ListView
 
+from script.check_embedding_model import is_embedding_model_running
 from script.check_store_files import get_store_files, validate_store_files
 from script.reload_store_files import reload_store_files
 from tui.screens.approve_screen import ConfirmScreen
 from tui.screens.base_dir_screen import BaseDirScreen
 from tui.screens.progress_screen import ProgressScreen
 from tui.screens.store_files_screen import StoreFilesScreen
+from tui.screens.warnings.embedding_warning import EmbeddingWarningScreen
 
 
 class SettingsView(Vertical):
@@ -60,6 +62,12 @@ class SettingsView(Vertical):
     def _on_confirm_reload(self, confirmed: bool) -> None:
         if not confirmed:
             return
+
+        model_ok, reason = is_embedding_model_running()
+        if not model_ok:
+            self.app.push_screen(EmbeddingWarningScreen(reason=reason))
+            return
+
         current_store = get_store_files()
         self.app.push_screen(
             ProgressScreen(
