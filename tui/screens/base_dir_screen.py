@@ -124,4 +124,7 @@ class BaseDirScreen(Screen):
             error.update(str(exc))
             return
 
+        for screen in self.app.screen_stack:
+            if hasattr(screen, "_open_settings_on_resume"):
+                screen._open_settings_on_resume = True
         self.app._go_home()

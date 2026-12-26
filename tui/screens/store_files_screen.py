@@ -130,5 +130,7 @@ class StoreFilesScreen(Screen):
                 title="◆ Rebuild Store",
                 mode="index",
                 target_path=cleaned,
+                finish_button_label="Вернуться к настройкам",
+                return_to_settings=True,
             )
         )

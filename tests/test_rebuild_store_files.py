@@ -140,9 +140,13 @@ def test_settings_new_store_files_tui_flow(tmp_path, monkeypatch):
             assert (new_store / "one.md").read_text(encoding="utf-8") == "one"
             assert dotenv_values(fake_env)["STORE_FILES"] == str(new_store.resolve())
 
+            btn = app.screen.query_one("#to-option", Button)
+            assert str(btn.label) == "Вернуться к настройкам"
             await pilot.click("#to-option")
             await pilot.pause()
             assert isinstance(app.screen, OptionScreen)
+            assert not app.screen.query_one("#settings-view").has_class("hidden")
+            assert app.screen.query_one("#settings-list", ListView).has_focus
             assert "2 notes" in str(app.screen.query_one("#spec-idx", Static).content)
 
     asyncio.run(run())
