@@ -16,6 +16,7 @@ def source(tmp_path, monkeypatch):
     folder.mkdir()
     monkeypatch.setenv("BASE_DIR", str(tmp_path))
     monkeypatch.setenv("TARGET_DIR", str(folder))
+    monkeypatch.setenv("STORE_FILES", str(folder))
     monkeypatch.setenv("VECTOR_DB_PATH", str(tmp_path / "vectors.db"))
     monkeypatch.setattr(task_queue, "STATE_DIR", tmp_path / ".queue")
     return folder
