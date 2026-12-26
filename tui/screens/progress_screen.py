@@ -10,9 +10,19 @@ from tui.ui_info import get_dashboard_info, short_path
 
 
 class ProgressScreen(Screen):
-    def __init__(self, target):
+    def __init__(
+        self,
+        target,
+        *,
+        title: str = "◆ Link Forge",
+        mode: str = "link",
+        target_path: str | None = None,
+    ):
         super().__init__()
         self.target = target
+        self._title = title
+        self._mode = mode
+        self._target_path = target_path
         self._started_at = time.monotonic()
         self._done = 0
         self._total = 0
@@ -50,28 +60,35 @@ class ProgressScreen(Screen):
             classes="kpi-tile",
         )
 
+        is_index_only = self._mode == "index"
+        display_target = self._target_path if self._target_path is not None else str(info["target_dir"])
+        breadcrumb = (
+            "[#5eead4]✓ 1. Store Path[/]  [#352e4a]──────[/]  [bold #a78bfa]● 2. Rebuild Store[/]"
+            if is_index_only
+            else "[#5eead4]✓ 1. Target Path[/]  [#352e4a]──────[/]  [bold #a78bfa]● 2. Index & Link[/]"
+        )
+        phase_strip = (
+            "[bold #a78bfa]● 1. Indexing[/]  [#352e4a]──►[/]  [#6b6185]○ Done[/]"
+            if is_index_only
+            else "[bold #a78bfa]● 1. Indexing[/]  [#352e4a]──►[/]  [#6b6185]○ 2. Linking[/]  [#352e4a]──►[/]  [#6b6185]○ Done[/]"
+        )
+        target_suffix = "SQLite + NumPy" if is_index_only else "resumable .queue/"
+
         panel = Vertical(
-            Static(
-                "[#5eead4]✓ 1. Target Path[/]  [#352e4a]──────[/]  [bold #a78bfa]● 2. Index & Link[/]",
-                classes="breadcrumb",
-            ),
-            Static(
-                "[bold #a78bfa]● 1. Indexing[/]  [#352e4a]──►[/]  [#6b6185]○ 2. Linking[/]  [#352e4a]──►[/]  [#6b6185]○ Done[/]",
-                id="phase-strip",
-                classes="phase-strip",
-            ),
+            Static(breadcrumb, classes="breadcrumb"),
+            Static(phase_strip, id="phase-strip", classes="phase-strip"),
             Static("Подготовка файлов…", id="files-left", markup=False),
             ProgressBar(show_eta=False, id="files-bar"),
             Horizontal(kpi_tasks, kpi_phase, kpi_time, id="run-kpis"),
             Static(
-                f"target: {short_path(str(info['target_dir']), 44)}  •  resumable .queue/",
+                f"target: {short_path(display_target, 44)}  •  {target_suffix}",
                 id="run-target-line",
                 markup=False,
             ),
             id="main-panel",
             classes="compact-panel",
         )
-        panel.border_title = "◆ Link Forge"
+        panel.border_title = self._title
         panel.border_subtitle = "running"
 
         yield Vertical(panel, id="action-shell")
@@ -110,7 +127,12 @@ class ProgressScreen(Screen):
         self.query_one("#run-tasks-val", Static).update(f"{done} / {total}")
         self.query_one("#run-elapsed-val", Static).update(f"{elapsed:.1f}s")
 
-        if total and done >= total / 2:
+        if self._mode == "index":
+            self.query_one("#run-phase-val", Static).update("[#a78bfa]INDEX[/]")
+            self.query_one("#phase-strip", Static).update(
+                "[bold #a78bfa]● 1. Indexing[/]  [#352e4a]──►[/]  [#6b6185]○ Done[/]"
+            )
+        elif total and done >= total / 2:
             self.query_one("#run-phase-val", Static).update("[#f5b971]LINK[/]")
             self.query_one("#phase-strip", Static).update(
                 "[#5eead4]✓ 1. Indexing[/]  [#352e4a]──►[/]  [bold #f5b971]● 2. Linking[/]  [#352e4a]──►[/]  [#6b6185]○ Done[/]"
@@ -132,15 +154,21 @@ class ProgressScreen(Screen):
 
         if is_error:
             self.query_one("#run-phase-val", Static).update("[#fb7185]FAIL[/]")
-            self.query_one("#phase-strip", Static).update(
-                "[#fb7185]✕ Interrupted — progress saved in .queue/[/]"
+            interrupted_text = (
+                "[#fb7185]✕ Interrupted during store rebuild[/]"
+                if self._mode == "index"
+                else "[#fb7185]✕ Interrupted — progress saved in .queue/[/]"
             )
+            self.query_one("#phase-strip", Static).update(interrupted_text)
             self.query_one("#keybar-right", Static).update("[#fb7185]◇[/] failed")
         else:
             self.query_one("#run-phase-val", Static).update("[#5eead4]DONE[/]")
-            self.query_one("#phase-strip", Static).update(
-                "[#5eead4]✓ 1. Indexing[/]  [#352e4a]──►[/]  [#5eead4]✓ 2. Linking[/]  [#352e4a]──►[/]  [bold #5eead4]✓ Done[/]"
+            done_strip = (
+                "[#5eead4]✓ 1. Indexing[/]  [#352e4a]──►[/]  [bold #5eead4]✓ Done[/]"
+                if self._mode == "index"
+                else "[#5eead4]✓ 1. Indexing[/]  [#352e4a]──►[/]  [#5eead4]✓ 2. Linking[/]  [#352e4a]──►[/]  [bold #5eead4]✓ Done[/]"
             )
+            self.query_one("#phase-strip", Static).update(done_strip)
             self.query_one("#keybar-right", Static).update("[#5eead4]◇[/] complete")
 
         button = Button("Вернуться в меню", id="to-option")

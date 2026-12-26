@@ -3,6 +3,7 @@ from textual.containers import Vertical
 from textual.widgets import Label, ListItem, ListView
 
 from tui.screens.base_dir_screen import BaseDirScreen
+from tui.screens.store_files_screen import StoreFilesScreen
 
 
 class SettingsView(Vertical):
@@ -18,6 +19,10 @@ class SettingsView(Vertical):
                 Label("◆ Root directory\n[#e9d5ff]  select vault base folder[/]"),
                 id="set-base-dir",
             ),
+            ListItem(
+                Label("◆ Новый путь для связей\n[#e9d5ff]  rebuild store from STORE_FILES[/]"),
+                id="set-store-files",
+            ),
             id="settings-list",
         )
 
@@ -29,3 +34,5 @@ class SettingsView(Vertical):
     def handle_selection(self, item_id: str | None) -> None:
         if item_id == "set-base-dir":
             self.app.push_screen(BaseDirScreen())
+        elif item_id == "set-store-files":
+            self.app.push_screen(StoreFilesScreen())

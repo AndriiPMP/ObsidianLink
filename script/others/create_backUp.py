@@ -4,11 +4,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-def create_backup():
+def create_backup(target_dir=None, base_dir=None):
 
-    target_dir = os.getenv("TARGET_DIR")
+    target_dir = target_dir if target_dir is not None else os.getenv("TARGET_DIR")
 
-    base_dir = os.getenv("BASE_DIR")
+    base_dir = base_dir if base_dir is not None else os.getenv("BASE_DIR")
 
     backup_root = os.path.join(base_dir, "backups")
 
@@ -24,6 +24,8 @@ def create_backup():
     else:
         os.makedirs(backup_path, exist_ok=True)
         shutil.copy2(target_dir, os.path.join(backup_path, os.path.basename(target_dir)))
+
+    return backup_path
     
 
 

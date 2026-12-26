@@ -60,6 +60,19 @@ def init_db(db_path: str | os.PathLike[str] | None = None) -> Path:
     return resolved
 
 
+def reset_db(db_path: str | os.PathLike[str] | None = None) -> Path:
+    """Remove the existing SQLite vector store (including WAL/SHM files) and recreate it."""
+    resolved = _resolve_db_path(db_path)
+    for candidate in (
+        resolved,
+        resolved.with_name(f"{resolved.name}-wal"),
+        resolved.with_name(f"{resolved.name}-shm"),
+    ):
+        if candidate.exists():
+            candidate.unlink()
+    return init_db(resolved)
+
+
 def add_document(
     formated_path: str,
     full_path: str,

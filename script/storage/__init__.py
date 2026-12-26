@@ -11,6 +11,7 @@ from script.storage.vector_store import (
     count_documents,
     get_embedding,
     init_db,
+    reset_db,
     search_similar,
 )
 
@@ -23,5 +24,6 @@ __all__ = [
     "init_db",
     "process_and_add_doc",
     "process_link",
+    "reset_db",
     "search_similar",
 ]
