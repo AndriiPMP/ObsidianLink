@@ -18,6 +18,16 @@ def normalize_dir_path(raw: str) -> str:
     return text
 
 
+def get_base_dir() -> str:
+    """Return the normalized BASE_DIR value from environment."""
+    return normalize_dir_path(os.getenv("BASE_DIR", ""))
+
+
+def is_base_dir_configured() -> bool:
+    """Return True when BASE_DIR is set to a non-empty value."""
+    return bool(get_base_dir())
+
+
 def validate_base_dir(raw: str) -> tuple[bool, str]:
     text = normalize_dir_path(raw)
     if not text:

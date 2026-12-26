@@ -8,8 +8,10 @@ from dotenv import dotenv_values
 from textual.widgets import Button, Input, Static
 
 from script import check_store_files as csf
+from script.others import set_base_dir as sbd
 from tui.app import ObsidianAuto
 from tui.screens.option_screen import OptionScreen
+from tui.screens.warnings.base_dir_warning import BaseDirWarningScreen
 from tui.screens.warnings.store_files_warning import StoreFilesWarningScreen
 
 
@@ -105,6 +107,88 @@ def test_startup_skips_warning_when_configured(tmp_path, monkeypatch):
     async def run():
         app = ObsidianAuto()
         async with app.run_test() as pilot:
+            await pilot.pause()
+            assert isinstance(app.screen, OptionScreen)
+
+    asyncio.run(run())
+
+
+def test_startup_warnings_run_sequentially_without_overlap(tmp_path, monkeypatch):
+    vault = tmp_path / "Obsidian Vault"
+    vault.mkdir()
+    notes = vault / "Notes"
+    notes.mkdir()
+    fake_env = tmp_path / ".env"
+    fake_env.write_text("BASE_DIR=\nSTORE_FILES=\n", encoding="utf-8")
+
+    monkeypatch.setenv("BASE_DIR", "")
+    monkeypatch.setenv("STORE_FILES", "")
+    monkeypatch.setenv("VECTOR_DB_PATH", str(tmp_path / "vectors.db"))
+    monkeypatch.setattr(sbd, "ENV_PATH", fake_env)
+    monkeypatch.setattr(csf, "ENV_PATH", fake_env)
+
+    async def run():
+        app = ObsidianAuto()
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            # Step 1: ONLY BaseDirWarningScreen is on the stack (no overlap)
+            assert isinstance(app.screen, BaseDirWarningScreen)
+            assert not any(isinstance(s, StoreFilesWarningScreen) for s in app.screen_stack)
+            base_btn = app.screen.query_one("#confirm-base-dir", Button)
+            base_inp = app.screen.query_one("#base-dir-input", Input)
+            assert base_btn.disabled is True
+
+            base_inp.value = str(vault)
+            await pilot.pause()
+            assert base_btn.disabled is False
+            await pilot.click("#confirm-base-dir")
+            await pilot.pause()
+
+            # Step 2: BaseDirWarningScreen popped, now ONLY StoreFilesWarningScreen is shown
+            assert isinstance(app.screen, StoreFilesWarningScreen)
+            assert not any(isinstance(s, BaseDirWarningScreen) for s in app.screen_stack)
+            store_btn = app.screen.query_one("#confirm-store-files", Button)
+            store_inp = app.screen.query_one("#store-files-input", Input)
+            assert store_btn.disabled is True
+
+            store_inp.value = str(notes)
+            await pilot.pause()
+            assert store_btn.disabled is False
+            await pilot.click("#confirm-store-files")
+            await pilot.pause()
+
+            # Step 3: Both checks passed -> normal OptionScreen
+            assert isinstance(app.screen, OptionScreen)
+            assert not any(
+                isinstance(s, (BaseDirWarningScreen, StoreFilesWarningScreen))
+                for s in app.screen_stack
+            )
+            assert dotenv_values(fake_env)["BASE_DIR"] == str(vault.resolve())
+            assert dotenv_values(fake_env)["STORE_FILES"] == str(notes.resolve())
+            assert "Obsidian Vault" in str(app.screen.query_one("#brand-badges", Static).content)
+
+    asyncio.run(run())
+
+
+def test_startup_only_base_dir_missing(tmp_path, monkeypatch):
+    vault = tmp_path / "VaultOnly"
+    vault.mkdir()
+    fake_env = tmp_path / ".env"
+    fake_env.write_text(f"BASE_DIR=\nSTORE_FILES={vault}\n", encoding="utf-8")
+
+    monkeypatch.setenv("BASE_DIR", "")
+    monkeypatch.setenv("STORE_FILES", str(vault))
+    monkeypatch.setenv("VECTOR_DB_PATH", str(tmp_path / "vectors.db"))
+    monkeypatch.setattr(sbd, "ENV_PATH", fake_env)
+
+    async def run():
+        app = ObsidianAuto()
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            assert isinstance(app.screen, BaseDirWarningScreen)
+            app.screen.query_one("#base-dir-input", Input).value = str(vault)
+            await pilot.pause()
+            await pilot.click("#confirm-base-dir")
             await pilot.pause()
             assert isinstance(app.screen, OptionScreen)
 

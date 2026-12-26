@@ -7,7 +7,7 @@ from script.check_store_files import set_store_files, validate_store_files
 from tui.ui_info import get_dashboard_info
 
 
-class StoreFilesWarningScreen(Screen):
+class StoreFilesWarningScreen(Screen[bool]):
     """Startup warning shown when STORE_FILES is not configured in .env."""
 
     def compose(self) -> ComposeResult:
@@ -42,7 +42,12 @@ class StoreFilesWarningScreen(Screen):
             Static("Введите путь к существующей папке", id="path-preview", markup=False),
             Static("", id="error-text", markup=False),
             Horizontal(
-                Button("Подтвердить", id="confirm-store-files", disabled=True),
+                Button(
+                    "Подтвердить",
+                    id="confirm-store-files",
+                    classes="warning-confirm",
+                    disabled=True,
+                ),
                 classes="button-row",
             ),
             id="main-panel",
@@ -108,4 +113,4 @@ class StoreFilesWarningScreen(Screen):
             return
 
         error.update("")
-        self.app.pop_screen()
+        self.dismiss(True)
