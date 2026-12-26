@@ -229,4 +229,7 @@ class OptionScreen(Screen):
             elif event.item.id == "settings":
                 self._apply_view(False, show_settings=True)
         elif event.list_view.id == "settings-list":
-            self.query_one("#settings-view", SettingsView).handle_selection(event.item.id)
+            if event.item.id == "settings-back":
+                self.action_close_settings()
+            else:
+                self.query_one("#settings-view", SettingsView).handle_selection(event.item.id)

@@ -11,6 +11,10 @@ class SettingsView(Vertical):
     def compose(self) -> ComposeResult:
         yield ListView(
             ListItem(
+                Label("..."),
+                id="settings-back",
+            ),
+            ListItem(
                 Label("◆ Root directory\n[#e9d5ff]  select vault base folder[/]"),
                 id="set-base-dir",
             ),
