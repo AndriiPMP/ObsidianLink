@@ -17,12 +17,16 @@ class ProgressScreen(Screen):
         title: str = "◆ Link Forge",
         mode: str = "link",
         target_path: str | None = None,
+        finish_button_label: str = "Вернуться в меню",
+        return_to_settings: bool = False,
     ):
         super().__init__()
         self.target = target
         self._title = title
         self._mode = mode
         self._target_path = target_path
+        self._finish_button_label = finish_button_label
+        self._return_to_settings = return_to_settings
         self._started_at = time.monotonic()
         self._done = 0
         self._total = 0
@@ -171,10 +175,14 @@ class ProgressScreen(Screen):
             self.query_one("#phase-strip", Static).update(done_strip)
             self.query_one("#keybar-right", Static).update("[#5eead4]◇[/] complete")
 
-        button = Button("Вернуться в меню", id="to-option")
+        button = Button(self._finish_button_label, id="to-option")
         panel.mount(Horizontal(button, classes="button-row"))
         button.focus()
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "to-option":
+            if self._return_to_settings:
+                for screen in self.app.screen_stack:
+                    if hasattr(screen, "_open_settings_on_resume"):
+                        screen._open_settings_on_resume = True
             self.app._go_home()

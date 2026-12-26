@@ -6,10 +6,11 @@ from pathlib import Path
 
 import pytest
 from dotenv import dotenv_values
-from textual.widgets import Input, ListView, ProgressBar, Static
+from textual.widgets import Button, Input, ListView, ProgressBar, Static
 
 from script import check_store_files as csf
 from script import rebuild_store_files as rsf
+from script import reload_store_files as relsf
 from script.storage import index_note, vector_store
 from tui.app import ObsidianAuto
 from tui.screens.option_screen import OptionScreen
@@ -114,6 +115,7 @@ def test_settings_new_store_files_tui_flow(tmp_path, monkeypatch):
                 "settings-back",
                 "set-base-dir",
                 "set-store-files",
+                "reload-store-files",
             ]
 
             # Choose "Новый путь для связей"
@@ -141,6 +143,91 @@ def test_settings_new_store_files_tui_flow(tmp_path, monkeypatch):
             await pilot.click("#to-option")
             await pilot.pause()
             assert isinstance(app.screen, OptionScreen)
+            assert "2 notes" in str(app.screen.query_one("#spec-idx", Static).content)
+
+    asyncio.run(run())
+
+
+def test_reload_store_files_keeps_env_updates_paths_and_adds_new(tmp_path, monkeypatch):
+    vault = tmp_path / "vault"
+    store = vault / "notes"
+    moved_dir = store / "sub"
+    moved_dir.mkdir(parents=True)
+    (moved_dir / "moved.md").write_text("moved note", encoding="utf-8")
+    (store / "added.md").write_text("brand new", encoding="utf-8")
+
+    db_path = tmp_path / "vectors.db"
+    fake_env = tmp_path / ".env"
+    fake_env.write_text(f"BASE_DIR={vault}\nSTORE_FILES={store}\n", encoding="utf-8")
+
+    # Old DB contains obsolete path before move
+    vector_store.add_document(
+        os.path.join("notes", "moved.md"),
+        str(store / "moved.md"),
+        "moved note",
+        [1.0, 0.0],
+        db_path=db_path,
+    )
+
+    monkeypatch.setenv("BASE_DIR", str(vault))
+    monkeypatch.setenv("STORE_FILES", str(store))
+    monkeypatch.setattr(index_note, "generate_embedding", lambda text: [0.6, 0.8])
+
+    progress = []
+    total = relsf.reload_store_files(
+        on_progress=lambda done, t: progress.append((done, t)),
+        db_path=db_path,
+        base_dir=vault,
+    )
+
+    assert total == 2
+    assert progress == [(0, 2), (1, 2), (2, 2)]
+    assert vector_store.count_documents(db_path) == 2
+    assert vector_store.get_embedding(os.path.join("notes", "moved.md"), db_path=db_path) is None
+    assert vector_store.get_embedding(os.path.join("notes", "sub", "moved.md"), db_path=db_path) is not None
+    assert vector_store.get_embedding(os.path.join("notes", "added.md"), db_path=db_path) is not None
+    assert os.environ["STORE_FILES"] == str(store)
+    assert dotenv_values(fake_env)["STORE_FILES"] == str(store)
+    assert not (vault / "backups").exists()
+
+
+def test_settings_reload_store_files_returns_to_settings(tmp_path, monkeypatch):
+    vault = tmp_path / "vault"
+    store = vault / "notes"
+    store.mkdir(parents=True)
+    (store / "a.md").write_text("alpha", encoding="utf-8")
+    (store / "b.md").write_text("beta", encoding="utf-8")
+
+    db_path = tmp_path / "vectors.db"
+    monkeypatch.setenv("BASE_DIR", str(vault))
+    monkeypatch.setenv("STORE_FILES", str(store))
+    monkeypatch.setenv("VECTOR_DB_PATH", str(db_path))
+    monkeypatch.setattr(index_note, "generate_embedding", lambda text: [1.0, 0.0])
+
+    async def run():
+        app = ObsidianAuto()
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            # Open Settings and select "Перезагрузить пути для связей"
+            await pilot.press("down", "enter")
+            await pilot.pause()
+            await pilot.press("down", "down", "down", "enter")
+            await pilot.pause()
+            await pilot.click("#yes")
+            await pilot.pause()
+            assert isinstance(app.screen, ProgressScreen)
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+
+            btn = app.screen.query_one("#to-option", Button)
+            assert str(btn.label) == "Вернуться к настройкам"
+            assert vector_store.count_documents(db_path) == 2
+
+            await pilot.click("#to-option")
+            await pilot.pause()
+            assert isinstance(app.screen, OptionScreen)
+            assert not app.screen.query_one("#settings-view").has_class("hidden")
+            assert app.screen.query_one("#settings-list", ListView).has_focus
             assert "2 notes" in str(app.screen.query_one("#spec-idx", Static).content)
 
     asyncio.run(run())

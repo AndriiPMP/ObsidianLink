@@ -30,6 +30,7 @@ class OptionScreen(Screen):
         super().__init__()
         self._showing_config = False
         self._showing_settings = False
+        self._open_settings_on_resume = False
 
     def compose(self) -> ComposeResult:
         info = get_dashboard_info()
@@ -156,10 +157,14 @@ class OptionScreen(Screen):
 
     def on_screen_resume(self) -> None:
         self._refresh_info()
-        self.action_show_overview()
-        options = self.query_one("#options-list", ListView)
-        options.index = 0
-        options.focus()
+        if self._open_settings_on_resume:
+            self._open_settings_on_resume = False
+            self.action_open_settings()
+        else:
+            self.action_show_overview()
+            options = self.query_one("#options-list", ListView)
+            options.index = 0
+            options.focus()
 
     def _refresh_info(self) -> None:
         info = get_dashboard_info()
@@ -214,6 +219,9 @@ class OptionScreen(Screen):
 
     def action_show_overview(self) -> None:
         self._apply_view(False, show_settings=False)
+
+    def action_open_settings(self) -> None:
+        self._apply_view(False, show_settings=True)
 
     def action_close_settings(self) -> None:
         if self._showing_settings:

@@ -2,7 +2,11 @@ from textual.app import ComposeResult
 from textual.containers import Vertical
 from textual.widgets import Label, ListItem, ListView
 
+from script.check_store_files import get_store_files, validate_store_files
+from script.reload_store_files import reload_store_files
+from tui.screens.approve_screen import ConfirmScreen
 from tui.screens.base_dir_screen import BaseDirScreen
+from tui.screens.progress_screen import ProgressScreen
 from tui.screens.store_files_screen import StoreFilesScreen
 
 
@@ -23,6 +27,10 @@ class SettingsView(Vertical):
                 Label("◆ Новый путь для связей\n[#e9d5ff]  rebuild store from STORE_FILES[/]"),
                 id="set-store-files",
             ),
+            ListItem(
+                Label("◆ Перезагрузить пути для связей\n[#e9d5ff]  refresh current STORE_FILES[/]"),
+                id="reload-store-files",
+            ),
             id="settings-list",
         )
 
@@ -36,3 +44,30 @@ class SettingsView(Vertical):
             self.app.push_screen(BaseDirScreen())
         elif item_id == "set-store-files":
             self.app.push_screen(StoreFilesScreen())
+        elif item_id == "reload-store-files":
+            current_store = get_store_files()
+            _ok, summary = validate_store_files(current_store)
+            self.app.push_screen(
+                ConfirmScreen(
+                    current_store or "(не задан)",
+                    title="◇ Перезагрузить пути для связей",
+                    question="Пересоздать SQLite БД по текущему STORE_FILES?",
+                    summary=summary,
+                ),
+                self._on_confirm_reload,
+            )
+
+    def _on_confirm_reload(self, confirmed: bool) -> None:
+        if not confirmed:
+            return
+        current_store = get_store_files()
+        self.app.push_screen(
+            ProgressScreen(
+                reload_store_files,
+                title="◆ Reload Store",
+                mode="index",
+                target_path=current_store,
+                finish_button_label="Вернуться к настройкам",
+                return_to_settings=True,
+            )
+        )
