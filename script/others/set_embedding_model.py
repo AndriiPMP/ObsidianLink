@@ -12,6 +12,20 @@ import configuration
 ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 
 
+def _clean_env_value(raw: str) -> str:
+    text = raw.strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in ("'", '"'):
+        text = text[1:-1].strip()
+    return text
+
+
+def is_embedding_model_configured() -> bool:
+    """Return True when EMBEDDING_MODEL and a valid positive VECTOR_DIMENSIONS are set in env."""
+    model = _clean_env_value(os.getenv("EMBEDDING_MODEL", ""))
+    dims = _clean_env_value(os.getenv("VECTOR_DIMENSIONS", ""))
+    return bool(model) and dims.isdigit() and int(dims) > 0
+
+
 def get_embedding_model() -> str:
     """Return the active embedding model name from environment or config."""
     return os.getenv("EMBEDDING_MODEL", "").strip() or configuration.EMBEDDING_MODEL

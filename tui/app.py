@@ -2,9 +2,11 @@ from textual.app import App
 
 from script.check_store_files import is_store_files_configured
 from script.others.set_base_dir import is_base_dir_configured
+from script.others.set_embedding_model import is_embedding_model_configured
 from tui.screens.adress_screen import AdressScreen
 from tui.screens.option_screen import OptionScreen
 from tui.screens.warnings.base_dir_warning import BaseDirWarningScreen
+from tui.screens.warnings.embedding_model_warning import EmbeddingModelWarningScreen
 from tui.screens.warnings.store_files_warning import StoreFilesWarningScreen
 
 
@@ -25,6 +27,8 @@ class ObsidianAuto(App):
     def _run_startup_checks(self) -> None:
         if not is_base_dir_configured():
             self.push_screen(BaseDirWarningScreen(), self._after_startup_warning)
+        elif not is_embedding_model_configured():
+            self.push_screen(EmbeddingModelWarningScreen(), self._after_startup_warning)
         elif not is_store_files_configured():
             self.push_screen(StoreFilesWarningScreen(), self._after_startup_warning)
 
