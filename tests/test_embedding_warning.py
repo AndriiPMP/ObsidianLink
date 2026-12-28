@@ -17,6 +17,7 @@ from tui.screens.warnings.embedding_warning import EmbeddingWarningScreen
 
 def test_is_embedding_model_running(monkeypatch):
     monkeypatch.setenv("EMBEDDING_MODEL", "my-embed-model")
+    monkeypatch.setenv("VECTOR_DIMENSIONS", "2048")
 
     fake_ok = Mock()
     fake_ok.data = [Mock(embedding=[0.1, 0.2])]
@@ -25,7 +26,12 @@ def test_is_embedding_model_running(monkeypatch):
     ok, reason = cem.is_embedding_model_running(timeout=2.0)
     assert ok is True
     assert reason == ""
-    create_mock.assert_called_once_with(model="my-embed-model", input="ping", timeout=2.0)
+    create_mock.assert_called_once_with(
+        model="my-embed-model",
+        input="ping",
+        dimensions=2048,
+        timeout=2.0,
+    )
 
     # Empty response
     fake_empty = Mock()

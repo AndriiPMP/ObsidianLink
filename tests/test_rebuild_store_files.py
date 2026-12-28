@@ -117,6 +117,7 @@ def test_settings_new_store_files_tui_flow(tmp_path, monkeypatch):
                 "set-base-dir",
                 "set-store-files",
                 "reload-store-files",
+                "set-embedding-model",
             ]
 
             # Choose "Новый путь для связей"

@@ -135,10 +135,23 @@ def build_graph_art(samples: list[str], target_set: bool) -> str:
     return "\n".join(lines)
 
 
+def _get_vector_dimensions() -> int:
+    raw = os.getenv("VECTOR_DIMENSIONS", "").strip()
+    if raw:
+        try:
+            value = int(raw)
+            if value > 0:
+                return value
+        except ValueError:
+            pass
+    return int(configuration.VECTOR_DIMENSIONS)
+
+
 def get_dashboard_info() -> dict[str, str | int | list[str]]:
     base_dir = os.getenv("BASE_DIR", "").strip()
     target_dir = os.getenv("TARGET_DIR", "").strip()
     model = os.getenv("EMBEDDING_MODEL", "").strip() or configuration.EMBEDDING_MODEL
+    dimensions = _get_vector_dimensions()
     db_path = os.getenv("VECTOR_DB_PATH", "").strip() or str(configuration.VECTOR_DB_PATH)
     endpoint = str(ai_client.base_url).rstrip("/").replace("http://", "").replace("https://", "")
     vault_name = Path(base_dir).name if base_dir else "unset"
@@ -148,7 +161,7 @@ def get_dashboard_info() -> dict[str, str | int | list[str]]:
         "model": model,
         "model_short": short_model(model),
         "endpoint": endpoint,
-        "dimensions": configuration.VECTOR_DIMENSIONS,
+        "dimensions": dimensions,
         "engine": "SQLite + NumPy",
         "db_name": Path(db_path).name,
         "db_path": db_path,

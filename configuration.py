@@ -7,7 +7,7 @@ load_dotenv()
 PROJECT_ROOT = Path(__file__).resolve().parent
 VECTOR_DB_PATH = Path(os.getenv("VECTOR_DB_PATH", str(PROJECT_ROOT / "data" / "vectors.db")))
 VECTOR_DIMENSIONS = int(
-    os.getenv("VECTOR_DIMENSIONS", os.getenv("MONGODB_VECTOR_DIMENSIONS", "2560"))
+    os.getenv("VECTOR_DIMENSIONS", os.getenv("MONGODB_VECTOR_DIMENSIONS", "2048"))
 )
 SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.775"))
 LINKS_LIMIT = int(os.getenv("LINKS_LIMIT", "4"))

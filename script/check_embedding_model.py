@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-import os
-
-import configuration
 from script.others.ai_integr import client as ai_client
+from script.others.set_embedding_model import get_embedding_model, get_vector_dimensions
 
 
 def get_embedding_model_name() -> str:
-    return os.getenv("EMBEDDING_MODEL", "").strip() or configuration.EMBEDDING_MODEL
+    return get_embedding_model()
 
 
 def is_embedding_model_running(timeout: float = 3.0) -> tuple[bool, str]:
@@ -19,10 +17,12 @@ def is_embedding_model_running(timeout: float = 3.0) -> tuple[bool, str]:
     otherwise (False, reason).
     """
     model = get_embedding_model_name()
+    dimensions = get_vector_dimensions()
     try:
         response = ai_client.embeddings.create(
             model=model,
             input="ping",
+            dimensions=dimensions,
             timeout=timeout,
         )
         data = getattr(response, "data", None)

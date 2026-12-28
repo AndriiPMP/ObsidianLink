@@ -122,12 +122,12 @@ class OptionScreen(Screen):
         config_card = Vertical(
             Static(f"[#9f95b8]BASE_DIR   [/] [#ede9fe]{short_path(str(info['base_dir']), 58)}[/]", id="cfg-base", classes="spec-line"),
             Static(f"[#9f95b8]TARGET_DIR [/] [#ede9fe]{short_path(str(info['target_dir']), 58)}[/]", id="cfg-target", classes="spec-line"),
-            Static(f"[#9f95b8]MODEL      [/] [#c4b5fd]{info['model']}[/]", classes="spec-line"),
+            Static(f"[#9f95b8]MODEL      [/] [#c4b5fd]{info['model']}[/]", id="cfg-model", classes="spec-line"),
             Static(f"[#9f95b8]ENDPOINT   [/] [#ede9fe]{info['endpoint']}[/]", classes="spec-line"),
             Static(f"[#9f95b8]ENGINE     [/] [#ede9fe]{info['engine']}[/]", classes="spec-line"),
             Static(f"[#9f95b8]VECTOR_DB  [/] [#ede9fe]{short_path(str(info['db_path']), 58)}[/]", id="cfg-db", classes="spec-line"),
             Static(f"[#9f95b8]INDEXED    [/] [#5eead4]{info['indexed_count']} notes[/]", id="cfg-indexed", classes="spec-line"),
-            Static(f"[#9f95b8]DIMENSIONS [/] [#5eead4]{info['dimensions']}[/]", classes="spec-line"),
+            Static(f"[#9f95b8]DIMENSIONS [/] [#5eead4]{info['dimensions']}[/]", id="cfg-dimensions", classes="spec-line"),
             Static(f"[#9f95b8]SIMILARITY [/] [#f5b971]{info['similarity']}[/]", classes="spec-line"),
             Static(f"[#9f95b8]MAX LINKS  [/] [#ede9fe]{info['links_limit']} per note[/]", classes="spec-line"),
             Static("", classes="spec-line"),
@@ -176,8 +176,20 @@ class OptionScreen(Screen):
         self.query_one("#kpi-backups-val", Static).update(str(info["backups"]))
         qc = info["checkpoints"]
         self.query_one("#kpi-queue-val", Static).update(f"{qc} resume" if qc else "0")
+        self.query_one("#spec-model", Static).update(
+            f"[#9f95b8]Model   [/] [#c4b5fd]{info['model_short']}[/]"
+        )
+        self.query_one("#spec-vector", Static).update(
+            f"[#9f95b8]Vector  [/] [#5eead4]{info['dimensions']}d[/] [#7e7498]• {info['similarity']}[/]"
+        )
         self.query_one("#spec-idx", Static).update(
             f"[#9f95b8]Indexed [/] [#5eead4]{info['indexed_count']} notes[/]"
+        )
+        self.query_one("#cfg-model", Static).update(
+            f"[#9f95b8]MODEL      [/] [#c4b5fd]{info['model']}[/]"
+        )
+        self.query_one("#cfg-dimensions", Static).update(
+            f"[#9f95b8]DIMENSIONS [/] [#5eead4]{info['dimensions']}[/]"
         )
         self.query_one("#cfg-indexed", Static).update(
             f"[#9f95b8]INDEXED    [/] [#5eead4]{info['indexed_count']} notes[/]"

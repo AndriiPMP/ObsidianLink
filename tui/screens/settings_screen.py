@@ -7,6 +7,7 @@ from script.check_store_files import get_store_files, validate_store_files
 from script.reload_store_files import reload_store_files
 from tui.screens.approve_screen import ConfirmScreen
 from tui.screens.base_dir_screen import BaseDirScreen
+from tui.screens.embedding_model_screen import EmbeddingModelScreen
 from tui.screens.progress_screen import ProgressScreen
 from tui.screens.store_files_screen import StoreFilesScreen
 from tui.screens.warnings.embedding_warning import EmbeddingWarningScreen
@@ -33,6 +34,10 @@ class SettingsView(Vertical):
                 Label("◆ Перезагрузить пути для связей\n[#e9d5ff]  refresh current STORE_FILES[/]"),
                 id="reload-store-files",
             ),
+            ListItem(
+                Label("◆ Выбор модели для связей\n[#e9d5ff]  set embedding model & dimensions[/]"),
+                id="set-embedding-model",
+            ),
             id="settings-list",
         )
 
@@ -46,6 +51,8 @@ class SettingsView(Vertical):
             self.app.push_screen(BaseDirScreen())
         elif item_id == "set-store-files":
             self.app.push_screen(StoreFilesScreen())
+        elif item_id == "set-embedding-model":
+            self.app.push_screen(EmbeddingModelScreen())
         elif item_id == "reload-store-files":
             current_store = get_store_files()
             _ok, summary = validate_store_files(current_store)
