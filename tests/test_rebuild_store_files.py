@@ -100,6 +100,7 @@ def test_settings_new_store_files_tui_flow(tmp_path, monkeypatch):
     monkeypatch.setenv("BASE_DIR", str(vault))
     monkeypatch.setenv("STORE_FILES", str(vault))
     monkeypatch.setenv("VECTOR_DB_PATH", str(db_path))
+    monkeypatch.setenv("APP_LANG", "ru")
     monkeypatch.setattr(csf, "ENV_PATH", fake_env)
     monkeypatch.setattr(index_note, "generate_embedding", lambda text: [1.0, 0.0])
     monkeypatch.setattr("tui.screens.store_files_screen.is_embedding_model_running", lambda: (True, ""))
@@ -150,7 +151,7 @@ def test_settings_new_store_files_tui_flow(tmp_path, monkeypatch):
             assert isinstance(app.screen, OptionScreen)
             assert not app.screen.query_one("#settings-view").has_class("hidden")
             assert app.screen.query_one("#settings-list", ListView).has_focus
-            assert "2 notes" in str(app.screen.query_one("#spec-idx", Static).content)
+            assert "2 заметок" in str(app.screen.query_one("#spec-idx", Static).content)
 
     asyncio.run(run())
 
@@ -209,6 +210,7 @@ def test_settings_reload_store_files_returns_to_settings(tmp_path, monkeypatch):
     monkeypatch.setenv("BASE_DIR", str(vault))
     monkeypatch.setenv("STORE_FILES", str(store))
     monkeypatch.setenv("VECTOR_DB_PATH", str(db_path))
+    monkeypatch.setenv("APP_LANG", "ru")
     monkeypatch.setattr(index_note, "generate_embedding", lambda text: [1.0, 0.0])
     monkeypatch.setattr("tui.screens.settings_screen.is_embedding_model_running", lambda: (True, ""))
 
@@ -236,6 +238,6 @@ def test_settings_reload_store_files_returns_to_settings(tmp_path, monkeypatch):
             assert isinstance(app.screen, OptionScreen)
             assert not app.screen.query_one("#settings-view").has_class("hidden")
             assert app.screen.query_one("#settings-list", ListView).has_focus
-            assert "2 notes" in str(app.screen.query_one("#spec-idx", Static).content)
+            assert "2 заметок" in str(app.screen.query_one("#spec-idx", Static).content)
 
     asyncio.run(run())

@@ -5,6 +5,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Input, Label, Static
 
+from locales import t
 from script.check_embedding_model import is_embedding_model_running
 from script.check_store_files import validate_store_files
 from script.others.set_base_dir import normalize_dir_path
@@ -24,11 +25,11 @@ class StoreFilesScreen(Screen):
         yield Horizontal(
             Static(
                 "[bold #a78bfa]◆[/] [bold #ede9fe]OBSIDIAN[/][bold #f5b971]LINKS[/]  "
-                "[#7e7498]semantic vault linker[/]",
+                f"[#7e7498]{t('app.subtitle')}[/]",
                 id="brand-left",
             ),
             Static(
-                f"[#9f95b8]vault[/] [#ede9fe]{info['vault_name']}[/]  "
+                f"[#9f95b8]{t('brand.vault')}[/] [#ede9fe]{info['vault_name']}[/]  "
                 f"[#352e4a]│[/]  "
                 f"[#5eead4]{info['dimensions']}d[/]",
                 id="brand-badges",
@@ -38,35 +39,35 @@ class StoreFilesScreen(Screen):
 
         panel = Vertical(
             Static(
-                "[bold #f5b971]● 1. Store Path[/]  [#352e4a]──────[/]  [#6b6185]○ 2. Rebuild Store[/]",
+                f"[bold #f5b971]● {t('store_files.step1')}[/]  [#352e4a]──────[/]  [#6b6185]○ {t('store_files.step2')}[/]",
                 classes="breadcrumb",
             ),
             Label("STORE_FILES", classes="prompt-label"),
             Input(
                 value=current_store,
-                placeholder="Путь к папке с заметками для связей",
+                placeholder=t("store_files.placeholder"),
                 id="store-files",
             ),
-            Static("Введите путь к папке с заметками для связей", id="path-preview", markup=False),
+            Static(t("store_files.hint"), id="path-preview", markup=False),
             Static("", id="error-text", markup=False),
             Horizontal(
-                Button("Confirm", id="start"),
-                Button("Back", id="back"),
+                Button(t("btn.confirm"), id="start"),
+                Button(t("btn.back"), id="back"),
                 classes="button-row",
             ),
             id="main-panel",
         )
-        panel.border_title = "◇ Новый путь для связей"
-        panel.border_subtitle = "settings"
+        panel.border_title = f"◇ {t('store_files.title')}"
+        panel.border_subtitle = t("option.settings_mode")
 
         yield Vertical(panel, id="action-shell")
         yield Horizontal(
             Static(
-                "[on #282040][#f5b971] Tab [/][/] [#9f95b8]Focus[/]   "
-                "[on #282040][#f5b971] Esc [/][/] [#9f95b8]Back[/]",
+                f"[on #282040][#f5b971] Tab [/][/] [#9f95b8]{t('keybar.focus')}[/]   "
+                f"[on #282040][#f5b971] Esc [/][/] [#9f95b8]{t('keybar.back')}[/]",
                 id="keybar-left",
             ),
-            Static("[#f5b971]◇[/] awaiting store path", id="keybar-right"),
+            Static(f"[#f5b971]◇[/] {t('store_files.awaiting')}", id="keybar-right"),
             id="keybar",
         )
 
@@ -110,8 +111,8 @@ class StoreFilesScreen(Screen):
         self.app.push_screen(
             ConfirmScreen(
                 cleaned,
-                title="◇ Новый путь для связей",
-                question="Удалить старую SQLite БД и переиндексировать эту папку?",
+                title=f"◇ {t('store_files.confirm_title')}",
+                question=t("store_files.confirm_question"),
                 summary=message,
             ),
             self.on_confirm,
@@ -134,10 +135,10 @@ class StoreFilesScreen(Screen):
         self.app.push_screen(
             ProgressScreen(
                 job,
-                title="◆ Rebuild Store",
+                title=f"◆ {t('progress.rebuild_title')}",
                 mode="index",
                 target_path=cleaned,
-                finish_button_label="Вернуться к настройкам",
+                finish_button_label=t("btn.to_settings"),
                 return_to_settings=True,
             )
         )

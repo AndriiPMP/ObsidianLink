@@ -3,6 +3,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Input, Label, Static
 
+from locales import t
 from script.others.set_embedding_model import (
     get_embedding_model,
     get_vector_dimensions,
@@ -24,11 +25,11 @@ class EmbeddingModelScreen(Screen):
         yield Horizontal(
             Static(
                 "[bold #a78bfa]◆[/] [bold #ede9fe]OBSIDIAN[/][bold #f5b971]LINKS[/]  "
-                "[#7e7498]semantic vault linker[/]",
+                f"[#7e7498]{t('app.subtitle')}[/]",
                 id="brand-left",
             ),
             Static(
-                f"[#9f95b8]vault[/] [#ede9fe]{info['vault_name']}[/]  "
+                f"[#9f95b8]{t('brand.vault')}[/] [#ede9fe]{info['vault_name']}[/]  "
                 f"[#352e4a]│[/]  "
                 f"[#5eead4]{info['dimensions']}d[/]",
                 id="brand-badges",
@@ -38,41 +39,41 @@ class EmbeddingModelScreen(Screen):
 
         panel = Vertical(
             Static(
-                "[bold #f5b971]● 1. Model & Dimensions[/]  [#352e4a]──────[/]  [#6b6185]○ 2. Save to .env[/]",
+                f"[bold #f5b971]● {t('embedding.step1')}[/]  [#352e4a]──────[/]  [#6b6185]○ {t('embedding.step2')}[/]",
                 classes="breadcrumb",
             ),
-            Label("Название модели (EMBEDDING_MODEL)", classes="prompt-label"),
+            Label(t("embedding.model_label"), classes="prompt-label"),
             Input(
                 value="",
-                placeholder=f"Текущая: {current_model}",
+                placeholder=t("embedding.model_placeholder", model=current_model),
                 id="embedding-model-input",
             ),
-            Label("Вектора модели (VECTOR_DIMENSIONS)", classes="prompt-label prompt-label-spaced"),
+            Label(t("embedding.dims_label"), classes="prompt-label prompt-label-spaced"),
             Input(
                 value="",
-                placeholder=f"Текущее: {current_dims}",
+                placeholder=t("embedding.dims_placeholder", dims=current_dims),
                 id="vector-dimensions-input",
             ),
-            Static("Заполните оба поля, чтобы сохранить настройки", id="path-preview", markup=False),
+            Static(t("embedding.fill_both"), id="path-preview", markup=False),
             Static("", id="error-text", markup=False),
             Horizontal(
-                Button("Подтвердить", id="confirm-model-settings", disabled=True),
-                Button("Back", id="back"),
+                Button(t("btn.confirm"), id="confirm-model-settings", disabled=True),
+                Button(t("btn.back"), id="back"),
                 classes="button-row",
             ),
             id="main-panel",
         )
-        panel.border_title = "◇ Выбор модели для связей"
-        panel.border_subtitle = "settings"
+        panel.border_title = f"◇ {t('embedding.title')}"
+        panel.border_subtitle = t("option.settings_mode")
 
         yield Vertical(panel, id="action-shell")
         yield Horizontal(
             Static(
-                "[on #282040][#f5b971] Tab [/][/] [#9f95b8]Focus[/]   "
-                "[on #282040][#f5b971] Esc [/][/] [#9f95b8]Back[/]",
+                f"[on #282040][#f5b971] Tab [/][/] [#9f95b8]{t('keybar.focus')}[/]   "
+                f"[on #282040][#f5b971] Esc [/][/] [#9f95b8]{t('keybar.back')}[/]",
                 id="keybar-left",
             ),
-            Static("[#f5b971]◇[/] awaiting model config", id="keybar-right"),
+            Static(f"[#f5b971]◇[/] {t('embedding.awaiting')}", id="keybar-right"),
             id="keybar",
         )
 
@@ -95,7 +96,7 @@ class EmbeddingModelScreen(Screen):
         preview = self.query_one("#path-preview", Static)
         error = self.query_one("#error-text", Static)
         if not both_filled:
-            preview.update("Заполните оба поля, чтобы сохранить настройки")
+            preview.update(t("embedding.fill_both"))
             preview.set_class(False, "preview-ok")
             preview.set_class(False, "preview-miss")
             error.update("")

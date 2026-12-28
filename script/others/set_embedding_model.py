@@ -8,6 +8,7 @@ from pathlib import Path
 from dotenv import set_key
 
 import configuration
+from locales import t
 
 ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 
@@ -50,13 +51,13 @@ def validate_embedding_settings(model: str, dimensions: str) -> tuple[bool, str]
     dims_clean = dimensions.strip()
 
     if not model_clean:
-        return False, "Введите название модели"
+        return False, t("embedding.model_empty")
     if not dims_clean:
-        return False, "Введите количество векторов (размерность)"
+        return False, t("embedding.dims_empty")
     if not dims_clean.isdigit() or int(dims_clean) <= 0:
-        return False, "Количество векторов должно быть положительным целым числом"
+        return False, t("embedding.dims_invalid")
 
-    return True, f"Модель: {model_clean} • {int(dims_clean)}d"
+    return True, t("embedding.preview", model=model_clean, dims=int(dims_clean))
 
 
 def set_embedding_settings(

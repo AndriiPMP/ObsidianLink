@@ -5,6 +5,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Input, Label, Static
 
+from locales import t
 from script.others.set_embedding_model import (
     _clean_env_value,
     set_embedding_settings,
@@ -22,11 +23,11 @@ def _initial_embedding_values() -> tuple[str, str, str]:
     dims_value = str(int(raw_dims)) if dims_ok else ""
 
     if not model_value and not dims_value:
-        banner = "Не указаны модель для связей и количество векторов"
+        banner = t("warning.model_and_dims_missing")
     elif not model_value:
-        banner = "Не указана модель для связей (EMBEDDING_MODEL)"
+        banner = t("warning.model_missing")
     else:
-        banner = "Не указано или некорректно количество векторов (VECTOR_DIMENSIONS)"
+        banner = t("warning.dims_missing")
 
     return model_value, dims_value, banner
 
@@ -43,11 +44,11 @@ class EmbeddingModelWarningScreen(Screen[bool]):
         yield Horizontal(
             Static(
                 "[bold #a78bfa]◆[/] [bold #ede9fe]OBSIDIAN[/][bold #f5b971]LINKS[/]  "
-                "[#7e7498]semantic vault linker[/]",
+                f"[#7e7498]{t('app.subtitle')}[/]",
                 id="brand-left",
             ),
             Static(
-                f"[#9f95b8]vault[/] [#ede9fe]{info['vault_name']}[/]  "
+                f"[#9f95b8]{t('brand.vault')}[/] [#ede9fe]{info['vault_name']}[/]  "
                 f"[#352e4a]│[/]  "
                 f"[#5eead4]{info['dimensions']}d[/]",
                 id="brand-badges",
@@ -61,23 +62,23 @@ class EmbeddingModelWarningScreen(Screen[bool]):
                 f"[bold #ff3b5c]⚠[/]  [bold #fecdd3]{self._banner_text}[/]",
                 id="warning-banner",
             ),
-            Label("Название модели (EMBEDDING_MODEL)", classes="prompt-label"),
+            Label(t("embedding.model_label"), classes="prompt-label"),
             Input(
                 value=self._init_model,
-                placeholder="Например: text-embedding-qwen3-embedding-4b",
+                placeholder=t("embedding.model_placeholder", model="text-embedding-qwen3-embedding-4b"),
                 id="embedding-model-input",
             ),
-            Label("Вектора модели (VECTOR_DIMENSIONS)", classes="prompt-label prompt-label-spaced"),
+            Label(t("embedding.dims_label"), classes="prompt-label prompt-label-spaced"),
             Input(
                 value=self._init_dims,
-                placeholder="Например: 2048",
+                placeholder=t("embedding.dims_placeholder", dims=2048),
                 id="vector-dimensions-input",
             ),
-            Static("Заполните оба поля, чтобы продолжить", id="path-preview", markup=False),
+            Static(t("warning.fill_both_continue"), id="path-preview", markup=False),
             Static("", id="error-text", markup=False),
             Horizontal(
                 Button(
-                    "Подтвердить",
+                    t("btn.confirm"),
                     id="confirm-embedding-model",
                     classes="warning-confirm",
                     disabled=not both_filled,
@@ -87,17 +88,17 @@ class EmbeddingModelWarningScreen(Screen[bool]):
             id="main-panel",
             classes="warning-panel",
         )
-        panel.border_title = "⚠ Предупреждение"
-        panel.border_subtitle = "модель не задана"
+        panel.border_title = f"⚠ {t('warning.title')}"
+        panel.border_subtitle = t("warning.model_subtitle")
 
         yield Vertical(panel, id="action-shell")
         yield Horizontal(
             Static(
-                "[on #282040][#f5b971] Tab [/][/] [#9f95b8]Focus[/]   "
-                "[on #282040][#f5b971] Enter [/][/] [#9f95b8]Подтвердить[/]",
+                f"[on #282040][#f5b971] Tab [/][/] [#9f95b8]{t('keybar.focus')}[/]   "
+                f"[on #282040][#f5b971] Enter [/][/] [#9f95b8]{t('keybar.confirm')}[/]",
                 id="keybar-left",
             ),
-            Static("[#ff3b5c]⚠[/] требуется настройка", id="keybar-right"),
+            Static(f"[#ff3b5c]⚠[/] {t('warning.setup_required')}", id="keybar-right"),
             id="keybar",
         )
 
@@ -123,7 +124,7 @@ class EmbeddingModelWarningScreen(Screen[bool]):
         preview = self.query_one("#path-preview", Static)
         error = self.query_one("#error-text", Static)
         if not both_filled:
-            preview.update("Заполните оба поля, чтобы продолжить")
+            preview.update(t("warning.fill_both_continue"))
             preview.set_class(False, "preview-ok")
             preview.set_class(False, "preview-miss")
             error.update("")

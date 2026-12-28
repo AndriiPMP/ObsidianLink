@@ -3,7 +3,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Label, ListItem, ListView, Static
 
-from locales import available_languages, get_language, get_language_name, set_language
+from locales import available_languages, get_language, get_language_name, set_language, t
 from tui.ui_info import get_dashboard_info
 
 
@@ -27,7 +27,10 @@ class LanguageScreen(Screen):
         for code, name in languages.items():
             is_current = code == current_lang
             if is_current:
-                text = f"[bold #5eead4]●[/] [bold #ede9fe]{name}[/]  [#5eead4]({code} • текущий)[/]"
+                text = (
+                    f"[bold #5eead4]●[/] [bold #ede9fe]{name}[/]  "
+                    f"[#5eead4]({code} • {t('language.current_badge')})[/]"
+                )
             else:
                 text = f"[#6b6185]○[/] [#ede9fe]{name}[/]  [#7e7498]({code})[/]"
             items.append(ListItem(Label(text), id=f"lang-{code}"))
@@ -35,11 +38,11 @@ class LanguageScreen(Screen):
         yield Horizontal(
             Static(
                 "[bold #a78bfa]◆[/] [bold #ede9fe]OBSIDIAN[/][bold #f5b971]LINKS[/]  "
-                "[#7e7498]semantic vault linker[/]",
+                f"[#7e7498]{t('app.subtitle')}[/]",
                 id="brand-left",
             ),
             Static(
-                f"[#9f95b8]vault[/] [#ede9fe]{info['vault_name']}[/]  "
+                f"[#9f95b8]{t('brand.vault')}[/] [#ede9fe]{info['vault_name']}[/]  "
                 f"[#352e4a]│[/]  "
                 f"[#5eead4]{info['dimensions']}d[/]",
                 id="brand-badges",
@@ -49,30 +52,30 @@ class LanguageScreen(Screen):
 
         panel = Vertical(
             Static(
-                f"[#9f95b8]Текущий язык:[/] [bold #5eead4]{current_name}[/] [#7e7498]({current_lang})[/]",
+                f"[#9f95b8]{t('language.current')}[/] [bold #5eead4]{current_name}[/] [#7e7498]({current_lang})[/]",
                 id="current-language-line",
                 classes="breadcrumb",
             ),
             ListView(*items, id="language-list"),
             Horizontal(
-                Button("Back", id="back"),
+                Button(t("btn.back"), id="back"),
                 classes="button-row",
             ),
             id="main-panel",
             classes="compact-panel",
         )
-        panel.border_title = "◇ Выбор языка"
-        panel.border_subtitle = "settings"
+        panel.border_title = f"◇ {t('language.title')}"
+        panel.border_subtitle = t("language.subtitle")
 
         yield Vertical(panel, id="action-shell")
         yield Horizontal(
             Static(
-                "[on #282040][#f5b971] ↑/↓ [/][/] [#9f95b8]Выбор[/]   "
-                "[on #282040][#f5b971] Enter [/][/] [#9f95b8]Применить[/]   "
-                "[on #282040][#f5b971] Esc [/][/] [#9f95b8]Back[/]",
+                f"[on #282040][#f5b971] ↑/↓ [/][/] [#9f95b8]{t('language.key_select')}[/]   "
+                f"[on #282040][#f5b971] Enter [/][/] [#9f95b8]{t('language.key_apply')}[/]   "
+                f"[on #282040][#f5b971] Esc [/][/] [#9f95b8]{t('keybar.back')}[/]",
                 id="keybar-left",
             ),
-            Static("[#f5b971]◇[/] language", id="keybar-right"),
+            Static(f"[#f5b971]◇[/] {t('language.status')}", id="keybar-right"),
             id="keybar",
         )
 

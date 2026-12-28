@@ -4,6 +4,7 @@ from textual.screen import Screen
 from textual.widgets import Button, Input, Label, Static
 from dotenv import load_dotenv, set_key
 
+from locales import t
 from script.assembled.assembled_create_links import create_links
 from tui.screens.approve_screen import ConfirmScreen
 from tui.screens.progress_screen import ProgressScreen
@@ -22,11 +23,11 @@ class AdressScreen(Screen):
         yield Horizontal(
             Static(
                 "[bold #a78bfa]◆[/] [bold #ede9fe]OBSIDIAN[/][bold #f5b971]LINKS[/]  "
-                "[#7e7498]semantic vault linker[/]",
+                f"[#7e7498]{t('app.subtitle')}[/]",
                 id="brand-left",
             ),
             Static(
-                f"[#9f95b8]vault[/] [#ede9fe]{info['vault_name']}[/]  "
+                f"[#9f95b8]{t('brand.vault')}[/] [#ede9fe]{info['vault_name']}[/]  "
                 f"[#352e4a]│[/]  "
                 f"[#5eead4]{info['dimensions']}d[/]",
                 id="brand-badges",
@@ -36,35 +37,35 @@ class AdressScreen(Screen):
 
         panel = Vertical(
             Static(
-                "[bold #f5b971]● 1. Target Path[/]  [#352e4a]──────[/]  [#6b6185]○ 2. Index & Link[/]",
+                f"[bold #f5b971]● {t('adress.step1')}[/]  [#352e4a]──────[/]  [#6b6185]○ {t('adress.step2')}[/]",
                 classes="breadcrumb",
             ),
             Label("TARGET_DIR", classes="prompt-label"),
             Input(
                 value="",
-                placeholder="Path to notes folder or .md file",
+                placeholder=t("adress.placeholder"),
                 id="target-dir",
             ),
-            Static("Enter a folder or note path", id="path-preview", markup=False),
+            Static(t("adress.hint"), id="path-preview", markup=False),
             Static("", id="error-text", markup=False),
             Horizontal(
-                Button("Launch Linking", id="start"),
-                Button("Back", id="back"),
+                Button(t("btn.launch_linking"), id="start"),
+                Button(t("btn.back"), id="back"),
                 classes="button-row",
             ),
             id="main-panel",
         )
-        panel.border_title = "◆ Create Links"
-        panel.border_subtitle = "step 1 / 2"
+        panel.border_title = f"◆ {t('adress.title')}"
+        panel.border_subtitle = t("adress.step")
 
         yield Vertical(panel, id="action-shell")
         yield Horizontal(
             Static(
-                "[on #282040][#f5b971] Tab [/][/] [#9f95b8]Focus[/]   "
-                "[on #282040][#f5b971] Esc [/][/] [#9f95b8]Back[/]",
+                f"[on #282040][#f5b971] Tab [/][/] [#9f95b8]{t('keybar.focus')}[/]   "
+                f"[on #282040][#f5b971] Esc [/][/] [#9f95b8]{t('keybar.back')}[/]",
                 id="keybar-left",
             ),
-            Static("[#f5b971]◇[/] awaiting target", id="keybar-right"),
+            Static(f"[#f5b971]◇[/] {t('adress.awaiting')}", id="keybar-right"),
             id="keybar",
         )
 
@@ -94,7 +95,7 @@ class AdressScreen(Screen):
         error = self.query_one("#error-text", Static)
         target_dir = self.query_one("#target-dir", Input).value.strip()
         if not target_dir:
-            error.update("Fill all fields")
+            error.update(t("adress.fill_all"))
             return
 
         error.update("")

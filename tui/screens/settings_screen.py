@@ -2,7 +2,7 @@ from textual.app import ComposeResult
 from textual.containers import Vertical
 from textual.widgets import Label, ListItem, ListView
 
-from locales import get_language, get_language_name
+from locales import get_language, get_language_name, t
 from script.check_embedding_model import is_embedding_model_running
 from script.check_store_files import get_store_files, validate_store_files
 from script.reload_store_files import reload_store_files
@@ -21,23 +21,23 @@ class SettingsView(Vertical):
     def compose(self) -> ComposeResult:
         yield ListView(
             ListItem(
-                Label("..."),
+                Label(t("settings.back"), id="settings-back-label"),
                 id="settings-back",
             ),
             ListItem(
-                Label("◆ Root directory\n[#e9d5ff]  select vault base folder[/]"),
+                Label(self._base_dir_markup(), id="set-base-dir-label"),
                 id="set-base-dir",
             ),
             ListItem(
-                Label("◆ Новый путь для связей\n[#e9d5ff]  rebuild store from STORE_FILES[/]"),
+                Label(self._store_files_markup(), id="set-store-files-label"),
                 id="set-store-files",
             ),
             ListItem(
-                Label("◆ Перезагрузить пути для связей\n[#e9d5ff]  refresh current STORE_FILES[/]"),
+                Label(self._reload_store_markup(), id="reload-store-files-label"),
                 id="reload-store-files",
             ),
             ListItem(
-                Label("◆ Выбор модели для связей\n[#e9d5ff]  set embedding model & dimensions[/]"),
+                Label(self._embedding_model_markup(), id="set-embedding-model-label"),
                 id="set-embedding-model",
             ),
             ListItem(
@@ -48,12 +48,33 @@ class SettingsView(Vertical):
         )
 
     @staticmethod
+    def _base_dir_markup() -> str:
+        return f"◆ {t('settings.base_dir')}\n[#e9d5ff]  {t('settings.base_dir_desc')}[/]"
+
+    @staticmethod
+    def _store_files_markup() -> str:
+        return f"◆ {t('settings.store_files')}\n[#e9d5ff]  {t('settings.store_files_desc')}[/]"
+
+    @staticmethod
+    def _reload_store_markup() -> str:
+        return f"◆ {t('settings.reload_store')}\n[#e9d5ff]  {t('settings.reload_store_desc')}[/]"
+
+    @staticmethod
+    def _embedding_model_markup() -> str:
+        return f"◆ {t('settings.embedding_model')}\n[#e9d5ff]  {t('settings.embedding_model_desc')}[/]"
+
+    @staticmethod
     def _language_item_markup() -> str:
         code = get_language()
         name = get_language_name(code)
-        return f"◆ Выбор языка\n[#e9d5ff]  {name} ({code})[/]"
+        return f"◆ {t('settings.language')}\n[#e9d5ff]  {name} ({code})[/]"
 
     def refresh_labels(self) -> None:
+        self.query_one("#settings-back-label", Label).update(t("settings.back"))
+        self.query_one("#set-base-dir-label", Label).update(self._base_dir_markup())
+        self.query_one("#set-store-files-label", Label).update(self._store_files_markup())
+        self.query_one("#reload-store-files-label", Label).update(self._reload_store_markup())
+        self.query_one("#set-embedding-model-label", Label).update(self._embedding_model_markup())
         self.query_one("#set-language-label", Label).update(self._language_item_markup())
 
     def focus_first(self) -> None:
@@ -75,9 +96,9 @@ class SettingsView(Vertical):
             _ok, summary = validate_store_files(current_store)
             self.app.push_screen(
                 ConfirmScreen(
-                    current_store or "(не задан)",
-                    title="◇ Перезагрузить пути для связей",
-                    question="Пересоздать SQLite БД по текущему STORE_FILES?",
+                    current_store or t("settings.not_set"),
+                    title=f"◇ {t('settings.reload_confirm_title')}",
+                    question=t("settings.reload_confirm_question"),
                     summary=summary,
                 ),
                 self._on_confirm_reload,
@@ -96,10 +117,10 @@ class SettingsView(Vertical):
         self.app.push_screen(
             ProgressScreen(
                 reload_store_files,
-                title="◆ Reload Store",
+                title=f"◆ {t('progress.reload_title')}",
                 mode="index",
                 target_path=current_store,
-                finish_button_label="Вернуться к настройкам",
+                finish_button_label=t("btn.to_settings"),
                 return_to_settings=True,
             )
         )

@@ -68,6 +68,7 @@ def test_new_store_files_warns_when_model_offline_and_returns_to_settings(tmp_pa
     monkeypatch.setenv("BASE_DIR", str(vault))
     monkeypatch.setenv("STORE_FILES", str(vault))
     monkeypatch.setenv("VECTOR_DB_PATH", str(db_path))
+    monkeypatch.setenv("APP_LANG", "ru")
     monkeypatch.setattr(csf, "ENV_PATH", fake_env)
     monkeypatch.setattr(
         "tui.screens.store_files_screen.is_embedding_model_running",

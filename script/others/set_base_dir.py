@@ -7,6 +7,8 @@ from pathlib import Path
 
 from dotenv import set_key
 
+from locales import t
+
 ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 
 
@@ -31,13 +33,13 @@ def is_base_dir_configured() -> bool:
 def validate_base_dir(raw: str) -> tuple[bool, str]:
     text = normalize_dir_path(raw)
     if not text:
-        return False, "Enter a folder path"
+        return False, t("base_dir.enter_path")
     path = Path(text).expanduser()
     if not path.exists():
-        return False, "Path not found on disk"
+        return False, t("base_dir.not_found")
     if not path.is_dir():
-        return False, "Path must be a directory, not a file"
-    return True, f"Vault root: {path.resolve()}"
+        return False, t("base_dir.not_dir")
+    return True, t("base_dir.valid", path=path.resolve())
 
 
 def set_base_dir(

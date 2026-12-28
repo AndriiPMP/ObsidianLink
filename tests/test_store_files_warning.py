@@ -58,6 +58,7 @@ def test_startup_warning_screen_flow(tmp_path, monkeypatch):
     monkeypatch.setenv("STORE_FILES", "")
     monkeypatch.setenv("BASE_DIR", str(tmp_path))
     monkeypatch.setenv("VECTOR_DB_PATH", str(db_path))
+    monkeypatch.setenv("APP_LANG", "ru")
     monkeypatch.setattr(csf, "ENV_PATH", fake_env)
     monkeypatch.setattr(index_note, "generate_embedding", lambda text: [1.0, 0.0])
 
@@ -109,7 +110,7 @@ def test_startup_warning_screen_flow(tmp_path, monkeypatch):
             await pilot.click("#to-option")
             await pilot.pause()
             assert isinstance(app.screen, OptionScreen)
-            assert "1 notes" in str(app.screen.query_one("#spec-idx", Static).content)
+            assert "1 заметок" in str(app.screen.query_one("#spec-idx", Static).content)
 
     asyncio.run(run())
 
@@ -141,6 +142,7 @@ def test_startup_warnings_run_sequentially_without_overlap(tmp_path, monkeypatch
     monkeypatch.setenv("BASE_DIR", "")
     monkeypatch.setenv("STORE_FILES", "")
     monkeypatch.setenv("VECTOR_DB_PATH", str(db_path))
+    monkeypatch.setenv("APP_LANG", "ru")
     monkeypatch.setattr(sbd, "ENV_PATH", fake_env)
     monkeypatch.setattr(csf, "ENV_PATH", fake_env)
     monkeypatch.setattr(index_note, "generate_embedding", lambda text: [0.6, 0.8])
@@ -195,7 +197,7 @@ def test_startup_warnings_run_sequentially_without_overlap(tmp_path, monkeypatch
             assert dotenv_values(fake_env)["BASE_DIR"] == str(vault.resolve())
             assert dotenv_values(fake_env)["STORE_FILES"] == str(notes.resolve())
             assert "Obsidian Vault" in str(app.screen.query_one("#brand-badges", Static).content)
-            assert "1 notes" in str(app.screen.query_one("#spec-idx", Static).content)
+            assert "1 заметок" in str(app.screen.query_one("#spec-idx", Static).content)
 
     asyncio.run(run())
 

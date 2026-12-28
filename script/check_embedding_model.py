@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from locales import t
 from script.others.ai_integr import client as ai_client
 from script.others.set_embedding_model import get_embedding_model, get_vector_dimensions
 
@@ -27,7 +28,7 @@ def is_embedding_model_running(timeout: float = 3.0) -> tuple[bool, str]:
         )
         data = getattr(response, "data", None)
         if not data or not getattr(data[0], "embedding", None):
-            return False, "Сервер вернул пустой ответ вместо вектора."
+            return False, t("embedding.empty_response")
         return True, ""
     except Exception as exc:
         return False, str(exc)

@@ -6,6 +6,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, ProgressBar, Static
 
+from locales import t
 from tui.ui_info import get_dashboard_info, short_path
 
 
@@ -14,18 +15,20 @@ class ProgressScreen(Screen):
         self,
         target,
         *,
-        title: str = "◆ Link Forge",
+        title: str | None = None,
         mode: str = "link",
         target_path: str | None = None,
-        finish_button_label: str = "Вернуться в меню",
+        finish_button_label: str | None = None,
         return_to_settings: bool = False,
     ):
         super().__init__()
         self.target = target
-        self._title = title
+        self._title = title if title is not None else f"◆ {t('progress.link_title')}"
         self._mode = mode
         self._target_path = target_path
-        self._finish_button_label = finish_button_label
+        self._finish_button_label = (
+            finish_button_label if finish_button_label is not None else t("btn.to_menu")
+        )
         self._return_to_settings = return_to_settings
         self._started_at = time.monotonic()
         self._done = 0
@@ -36,11 +39,11 @@ class ProgressScreen(Screen):
         yield Horizontal(
             Static(
                 "[bold #a78bfa]◆[/] [bold #ede9fe]OBSIDIAN[/][bold #f5b971]LINKS[/]  "
-                "[#7e7498]semantic vault linker[/]",
+                f"[#7e7498]{t('app.subtitle')}[/]",
                 id="brand-left",
             ),
             Static(
-                f"[#9f95b8]store[/] [#ede9fe]{info['db_name']}[/]  "
+                f"[#9f95b8]{t('brand.store')}[/] [#ede9fe]{info['db_name']}[/]  "
                 f"[#352e4a]│[/]  "
                 f"[#5eead4]{info['dimensions']}d[/]",
                 id="brand-badges",
@@ -49,17 +52,17 @@ class ProgressScreen(Screen):
         )
 
         kpi_tasks = Vertical(
-            Static("TASKS", classes="kpi-label"),
+            Static(t("kpi.tasks"), classes="kpi-label"),
             Static("0 / 0", id="run-tasks-val", classes="kpi-value"),
             classes="kpi-tile",
         )
         kpi_phase = Vertical(
-            Static("PHASE", classes="kpi-label"),
-            Static("PREP", id="run-phase-val", classes="kpi-value"),
+            Static(t("kpi.phase"), classes="kpi-label"),
+            Static(t("progress.phase_prep"), id="run-phase-val", classes="kpi-value"),
             classes="kpi-tile kpi-mid",
         )
         kpi_time = Vertical(
-            Static("ELAPSED", classes="kpi-label"),
+            Static(t("kpi.elapsed"), classes="kpi-label"),
             Static("0.0s", id="run-elapsed-val", classes="kpi-value"),
             classes="kpi-tile",
         )
@@ -67,25 +70,25 @@ class ProgressScreen(Screen):
         is_index_only = self._mode == "index"
         display_target = self._target_path if self._target_path is not None else str(info["target_dir"])
         breadcrumb = (
-            "[#5eead4]✓ 1. Store Path[/]  [#352e4a]──────[/]  [bold #a78bfa]● 2. Rebuild Store[/]"
+            f"[#5eead4]✓ {t('store_files.step1')}[/]  [#352e4a]──────[/]  [bold #a78bfa]● {t('store_files.step2')}[/]"
             if is_index_only
-            else "[#5eead4]✓ 1. Target Path[/]  [#352e4a]──────[/]  [bold #a78bfa]● 2. Index & Link[/]"
+            else f"[#5eead4]✓ {t('adress.step1')}[/]  [#352e4a]──────[/]  [bold #a78bfa]● {t('adress.step2')}[/]"
         )
         phase_strip = (
-            "[bold #a78bfa]● 1. Indexing[/]  [#352e4a]──►[/]  [#6b6185]○ Done[/]"
+            f"[bold #a78bfa]● {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_done')}[/]"
             if is_index_only
-            else "[bold #a78bfa]● 1. Indexing[/]  [#352e4a]──►[/]  [#6b6185]○ 2. Linking[/]  [#352e4a]──►[/]  [#6b6185]○ Done[/]"
+            else f"[bold #a78bfa]● {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_linking')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_done')}[/]"
         )
-        target_suffix = "SQLite + NumPy" if is_index_only else "resumable .queue/"
+        target_suffix = "SQLite + NumPy" if is_index_only else t("progress.suffix_queue")
 
         panel = Vertical(
             Static(breadcrumb, classes="breadcrumb"),
             Static(phase_strip, id="phase-strip", classes="phase-strip"),
-            Static("Подготовка файлов…", id="files-left", markup=False),
+            Static(t("progress.preparing"), id="files-left", markup=False),
             ProgressBar(show_eta=False, id="files-bar"),
             Horizontal(kpi_tasks, kpi_phase, kpi_time, id="run-kpis"),
             Static(
-                f"target: {short_path(display_target, 44)}  •  {target_suffix}",
+                t("progress.target_line", target=short_path(display_target, 44), suffix=target_suffix),
                 id="run-target-line",
                 markup=False,
             ),
@@ -93,15 +96,15 @@ class ProgressScreen(Screen):
             classes="compact-panel",
         )
         panel.border_title = self._title
-        panel.border_subtitle = "running"
+        panel.border_subtitle = t("progress.running")
 
         yield Vertical(panel, id="action-shell")
         yield Horizontal(
             Static(
-                "[on #282040][#f5b971] Enter [/][/] [#9f95b8]Return to menu (when done)[/]",
+                f"[on #282040][#f5b971] Enter [/][/] [#9f95b8]{t('keybar.return_when_done')}[/]",
                 id="keybar-left",
             ),
-            Static("[#a78bfa]◇[/] processing", id="keybar-right"),
+            Static(f"[#a78bfa]◇[/] {t('progress.processing')}", id="keybar-right"),
             id="keybar",
         )
 
@@ -113,9 +116,9 @@ class ProgressScreen(Screen):
         try:
             self.target(on_progress=self.report_progress)
         except Exception as error:
-            self.app.call_from_thread(self.finish, f"Ошибка: {error}", True)
+            self.app.call_from_thread(self.finish, t("progress.error", error=error), True)
         else:
-            self.app.call_from_thread(self.finish, "Обработка завершена.", False)
+            self.app.call_from_thread(self.finish, t("progress.done"), False)
 
     def report_progress(self, done: int, total: int) -> None:
         self.app.call_from_thread(self.update_progress, done, total)
@@ -124,7 +127,9 @@ class ProgressScreen(Screen):
         self._done = done
         self._total = total
         elapsed = time.monotonic() - self._started_at
-        self.query_one("#files-left", Static).update(f"Осталось задач: {total - done}")
+        self.query_one("#files-left", Static).update(
+            t("progress.remaining", count=total - done)
+        )
         self.query_one("#files-bar", ProgressBar).update(
             total=total or 1, progress=done if total else 1
         )
@@ -132,19 +137,25 @@ class ProgressScreen(Screen):
         self.query_one("#run-elapsed-val", Static).update(f"{elapsed:.1f}s")
 
         if self._mode == "index":
-            self.query_one("#run-phase-val", Static).update("[#a78bfa]INDEX[/]")
+            self.query_one("#run-phase-val", Static).update(
+                f"[#a78bfa]{t('progress.phase_index')}[/]"
+            )
             self.query_one("#phase-strip", Static).update(
-                "[bold #a78bfa]● 1. Indexing[/]  [#352e4a]──►[/]  [#6b6185]○ Done[/]"
+                f"[bold #a78bfa]● {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_done')}[/]"
             )
         elif total and done >= total / 2:
-            self.query_one("#run-phase-val", Static).update("[#f5b971]LINK[/]")
+            self.query_one("#run-phase-val", Static).update(
+                f"[#f5b971]{t('progress.phase_link')}[/]"
+            )
             self.query_one("#phase-strip", Static).update(
-                "[#5eead4]✓ 1. Indexing[/]  [#352e4a]──►[/]  [bold #f5b971]● 2. Linking[/]  [#352e4a]──►[/]  [#6b6185]○ Done[/]"
+                f"[#5eead4]✓ {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [bold #f5b971]● {t('progress.strip_linking')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_done')}[/]"
             )
         else:
-            self.query_one("#run-phase-val", Static).update("[#a78bfa]INDEX[/]")
+            self.query_one("#run-phase-val", Static).update(
+                f"[#a78bfa]{t('progress.phase_index')}[/]"
+            )
             self.query_one("#phase-strip", Static).update(
-                "[bold #a78bfa]● 1. Indexing[/]  [#352e4a]──►[/]  [#6b6185]○ 2. Linking[/]  [#352e4a]──►[/]  [#6b6185]○ Done[/]"
+                f"[bold #a78bfa]● {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_linking')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_done')}[/]"
             )
 
     def finish(self, message: str, is_error: bool = False) -> None:
@@ -153,27 +164,35 @@ class ProgressScreen(Screen):
         status.update(message)
         status.add_class("status-error" if is_error else "status-done")
         panel = self.query_one("#main-panel", Vertical)
-        panel.border_subtitle = "failed" if is_error else "complete"
+        panel.border_subtitle = t("progress.failed") if is_error else t("progress.complete")
         self.query_one("#run-elapsed-val", Static).update(f"{elapsed:.1f}s")
 
         if is_error:
-            self.query_one("#run-phase-val", Static).update("[#fb7185]FAIL[/]")
+            self.query_one("#run-phase-val", Static).update(
+                f"[#fb7185]{t('progress.phase_fail')}[/]"
+            )
             interrupted_text = (
-                "[#fb7185]✕ Interrupted during store rebuild[/]"
+                f"[#fb7185]✕ {t('progress.interrupted_index')}[/]"
                 if self._mode == "index"
-                else "[#fb7185]✕ Interrupted — progress saved in .queue/[/]"
+                else f"[#fb7185]✕ {t('progress.interrupted_link')}[/]"
             )
             self.query_one("#phase-strip", Static).update(interrupted_text)
-            self.query_one("#keybar-right", Static).update("[#fb7185]◇[/] failed")
+            self.query_one("#keybar-right", Static).update(
+                f"[#fb7185]◇[/] {t('progress.failed')}"
+            )
         else:
-            self.query_one("#run-phase-val", Static).update("[#5eead4]DONE[/]")
+            self.query_one("#run-phase-val", Static).update(
+                f"[#5eead4]{t('progress.phase_done')}[/]"
+            )
             done_strip = (
-                "[#5eead4]✓ 1. Indexing[/]  [#352e4a]──►[/]  [bold #5eead4]✓ Done[/]"
+                f"[#5eead4]✓ {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [bold #5eead4]✓ {t('progress.strip_done')}[/]"
                 if self._mode == "index"
-                else "[#5eead4]✓ 1. Indexing[/]  [#352e4a]──►[/]  [#5eead4]✓ 2. Linking[/]  [#352e4a]──►[/]  [bold #5eead4]✓ Done[/]"
+                else f"[#5eead4]✓ {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [#5eead4]✓ {t('progress.strip_linking')}[/]  [#352e4a]──►[/]  [bold #5eead4]✓ {t('progress.strip_done')}[/]"
             )
             self.query_one("#phase-strip", Static).update(done_strip)
-            self.query_one("#keybar-right", Static).update("[#5eead4]◇[/] complete")
+            self.query_one("#keybar-right", Static).update(
+                f"[#5eead4]◇[/] {t('progress.complete')}"
+            )
 
         button = Button(self._finish_button_label, id="to-option")
         panel.mount(Horizontal(button, classes="button-row"))

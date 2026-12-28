@@ -3,6 +3,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Input, Label, Static
 
+from locales import t
 from script.check_store_files import validate_store_files
 from script.others.set_base_dir import normalize_dir_path
 from script.rebuild_store_files import rebuild_store_files
@@ -18,11 +19,11 @@ class StoreFilesWarningScreen(Screen[bool]):
         yield Horizontal(
             Static(
                 "[bold #a78bfa]◆[/] [bold #ede9fe]OBSIDIAN[/][bold #f5b971]LINKS[/]  "
-                "[#7e7498]semantic vault linker[/]",
+                f"[#7e7498]{t('app.subtitle')}[/]",
                 id="brand-left",
             ),
             Static(
-                f"[#9f95b8]vault[/] [#ede9fe]{info['vault_name']}[/]  "
+                f"[#9f95b8]{t('brand.vault')}[/] [#ede9fe]{info['vault_name']}[/]  "
                 f"[#352e4a]│[/]  "
                 f"[#5eead4]{info['dimensions']}d[/]",
                 id="brand-badges",
@@ -32,21 +33,20 @@ class StoreFilesWarningScreen(Screen[bool]):
 
         panel = Vertical(
             Static(
-                "[bold #ff3b5c]⚠[/]  "
-                "[bold #fecdd3]Не указано место, откуда брать заметки для создания связей[/]",
+                f"[bold #ff3b5c]⚠[/]  [bold #fecdd3]{t('warning.store_files_missing')}[/]",
                 id="warning-banner",
             ),
             Label("STORE_FILES", classes="prompt-label"),
             Input(
                 value="",
-                placeholder="Путь к папке с заметками для создания связей",
+                placeholder=t("store_files.placeholder"),
                 id="store-files-input",
             ),
-            Static("Введите путь к существующей папке", id="path-preview", markup=False),
+            Static(t("store_files.hint"), id="path-preview", markup=False),
             Static("", id="error-text", markup=False),
             Horizontal(
                 Button(
-                    "Подтвердить",
+                    t("btn.confirm"),
                     id="confirm-store-files",
                     classes="warning-confirm",
                     disabled=True,
@@ -56,17 +56,17 @@ class StoreFilesWarningScreen(Screen[bool]):
             id="main-panel",
             classes="warning-panel",
         )
-        panel.border_title = "⚠ Предупреждение"
-        panel.border_subtitle = "STORE_FILES не задан"
+        panel.border_title = f"⚠ {t('warning.title')}"
+        panel.border_subtitle = t("warning.store_files_subtitle")
 
         yield Vertical(panel, id="action-shell")
         yield Horizontal(
             Static(
-                "[on #282040][#f5b971] Tab [/][/] [#9f95b8]Focus[/]   "
-                "[on #282040][#f5b971] Enter [/][/] [#9f95b8]Подтвердить[/]",
+                f"[on #282040][#f5b971] Tab [/][/] [#9f95b8]{t('keybar.focus')}[/]   "
+                f"[on #282040][#f5b971] Enter [/][/] [#9f95b8]{t('keybar.confirm')}[/]",
                 id="keybar-left",
             ),
-            Static("[#ff3b5c]⚠[/] требуется настройка", id="keybar-right"),
+            Static(f"[#ff3b5c]⚠[/] {t('warning.setup_required')}", id="keybar-right"),
             id="keybar",
         )
 
@@ -84,7 +84,7 @@ class StoreFilesWarningScreen(Screen[bool]):
         preview = self.query_one("#path-preview", Static)
         error = self.query_one("#error-text", Static)
         if not has_text:
-            preview.update("Введите путь к существующей папке")
+            preview.update(t("store_files.hint"))
             preview.set_class(False, "preview-ok")
             preview.set_class(False, "preview-miss")
             error.update("")
@@ -123,10 +123,10 @@ class StoreFilesWarningScreen(Screen[bool]):
         self.app.push_screen(
             ProgressScreen(
                 job,
-                title="◆ Build Store",
+                title=f"◆ {t('progress.build_title')}",
                 mode="index",
                 target_path=cleaned,
-                finish_button_label="Вернуться в меню",
+                finish_button_label=t("btn.to_menu"),
                 return_to_settings=False,
             )
         )

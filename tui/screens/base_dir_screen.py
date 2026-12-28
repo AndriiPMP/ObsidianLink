@@ -5,6 +5,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Input, Label, Static
 
+from locales import t
 from script.others.set_base_dir import normalize_dir_path, set_base_dir, validate_base_dir
 from tui.screens.approve_screen import ConfirmScreen
 from tui.ui_info import get_dashboard_info
@@ -19,11 +20,11 @@ class BaseDirScreen(Screen):
         yield Horizontal(
             Static(
                 "[bold #a78bfa]◆[/] [bold #ede9fe]OBSIDIAN[/][bold #f5b971]LINKS[/]  "
-                "[#7e7498]semantic vault linker[/]",
+                f"[#7e7498]{t('app.subtitle')}[/]",
                 id="brand-left",
             ),
             Static(
-                f"[#9f95b8]vault[/] [#ede9fe]{info['vault_name']}[/]  "
+                f"[#9f95b8]{t('brand.vault')}[/] [#ede9fe]{info['vault_name']}[/]  "
                 f"[#352e4a]│[/]  "
                 f"[#5eead4]{info['dimensions']}d[/]",
                 id="brand-badges",
@@ -33,35 +34,35 @@ class BaseDirScreen(Screen):
 
         panel = Vertical(
             Static(
-                "[bold #f5b971]● 1. Root Directory[/]  [#352e4a]──────[/]  [#6b6185]○ 2. Save to .env[/]",
+                f"[bold #f5b971]● {t('base_dir.step1')}[/]  [#352e4a]──────[/]  [#6b6185]○ {t('base_dir.step2')}[/]",
                 classes="breadcrumb",
             ),
             Label("BASE_DIR", classes="prompt-label"),
             Input(
                 value=current_base,
-                placeholder="Path to your Obsidian vault folder",
+                placeholder=t("base_dir.placeholder"),
                 id="base-dir",
             ),
-            Static("Enter your Obsidian vault root folder", id="path-preview", markup=False),
+            Static(t("base_dir.hint"), id="path-preview", markup=False),
             Static("", id="error-text", markup=False),
             Horizontal(
-                Button("Confirm", id="start"),
-                Button("Back", id="back"),
+                Button(t("btn.confirm"), id="start"),
+                Button(t("btn.back"), id="back"),
                 classes="button-row",
             ),
             id="main-panel",
         )
-        panel.border_title = "◇ Root Directory"
-        panel.border_subtitle = "settings"
+        panel.border_title = f"◇ {t('base_dir.title')}"
+        panel.border_subtitle = t("option.settings_mode")
 
         yield Vertical(panel, id="action-shell")
         yield Horizontal(
             Static(
-                "[on #282040][#f5b971] Tab [/][/] [#9f95b8]Focus[/]   "
-                "[on #282040][#f5b971] Esc [/][/] [#9f95b8]Back[/]",
+                f"[on #282040][#f5b971] Tab [/][/] [#9f95b8]{t('keybar.focus')}[/]   "
+                f"[on #282040][#f5b971] Esc [/][/] [#9f95b8]{t('keybar.back')}[/]",
                 id="keybar-left",
             ),
-            Static("[#f5b971]◇[/] awaiting vault root", id="keybar-right"),
+            Static(f"[#f5b971]◇[/] {t('base_dir.awaiting')}", id="keybar-right"),
             id="keybar",
         )
 
@@ -105,8 +106,8 @@ class BaseDirScreen(Screen):
         self.app.push_screen(
             ConfirmScreen(
                 cleaned,
-                title="◇ Confirm Root Directory",
-                question="Save this folder as BASE_DIR?",
+                title=f"◇ {t('base_dir.confirm_title')}",
+                question=t("base_dir.confirm_question"),
                 summary=message,
             ),
             self.on_confirm,

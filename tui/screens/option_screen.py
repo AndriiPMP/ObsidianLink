@@ -3,18 +3,34 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Label, ListItem, ListView, Static
 
+from locales import t
 from tui.screens.adress_screen import AdressScreen
 from tui.screens.settings_screen import SettingsView
 from tui.ui_info import build_graph_art, get_dashboard_info, short_path
 
 
+def _brand_left_markup() -> str:
+    return (
+        "[bold #a78bfa]◆[/] [bold #ede9fe]OBSIDIAN[/][bold #f5b971]LINKS[/]  "
+        f"[#7e7498]{t('app.subtitle')}[/]"
+    )
+
+
 def _brand_badges_markup(info: dict) -> str:
     return (
-        f"[#9f95b8]vault[/] [#ede9fe]{info['vault_name']}[/]  "
+        f"[#9f95b8]{t('brand.vault')}[/] [#ede9fe]{info['vault_name']}[/]  "
         f"[#352e4a]│[/]  "
         f"[#5eead4]{info['dimensions']}d[/]  "
         f"[#352e4a]│[/]  "
         f"[#f5b971]{info['notes_count']} md[/]"
+    )
+
+
+def _keybar_left_markup() -> str:
+    return (
+        f"[on #282040][#f5b971] Enter [/][/] [#9f95b8]{t('keybar.launch')}[/]   "
+        f"[on #282040][#f5b971] c [/][/] [#9f95b8]{t('keybar.config')}[/]   "
+        f"[on #282040][#f5b971] q [/][/] [#9f95b8]{t('keybar.quit')}[/]"
     )
 
 
@@ -35,11 +51,7 @@ class OptionScreen(Screen):
     def compose(self) -> ComposeResult:
         info = get_dashboard_info()
         yield Horizontal(
-            Static(
-                "[bold #a78bfa]◆[/] [bold #ede9fe]OBSIDIAN[/][bold #f5b971]LINKS[/]  "
-                "[#7e7498]semantic vault linker[/]",
-                id="brand-left",
-            ),
+            Static(_brand_left_markup(), id="brand-left"),
             Static(_brand_badges_markup(info), id="brand-badges"),
             id="brand-bar",
         )
@@ -54,23 +66,23 @@ class OptionScreen(Screen):
             id="graph-card",
             classes="glass",
         )
-        graph_card.border_title = "◇ Vault Map"
-        graph_card.border_subtitle = "preview"
+        graph_card.border_title = f"◇ {t('option.vault_map')}"
+        graph_card.border_subtitle = t("option.preview")
 
         kpi_notes = Vertical(
-            Static("NOTES", classes="kpi-label"),
+            Static(t("kpi.notes"), id="kpi-notes-label", classes="kpi-label"),
             Static(str(info["notes_count"]), id="kpi-notes-val", classes="kpi-value"),
             classes="kpi-tile",
         )
         kpi_backups = Vertical(
-            Static("BACKUPS", classes="kpi-label"),
+            Static(t("kpi.backups"), id="kpi-backups-label", classes="kpi-label"),
             Static(str(info["backups"]), id="kpi-backups-val", classes="kpi-value"),
             classes="kpi-tile kpi-mid",
         )
         queue_count = info["checkpoints"]
-        queue_text = f"{queue_count} resume" if queue_count else "0"
+        queue_text = t("option.queue_resume", count=queue_count) if queue_count else "0"
         kpi_queue = Vertical(
-            Static("QUEUE", classes="kpi-label"),
+            Static(t("kpi.queue"), id="kpi-queue-label", classes="kpi-label"),
             Static(queue_text, id="kpi-queue-val", classes="kpi-value"),
             classes="kpi-tile",
         )
@@ -85,11 +97,17 @@ class OptionScreen(Screen):
         actions_card = Vertical(
             ListView(
                 ListItem(
-                    Label("◆ Create links\n[#e9d5ff]  index & connect notes[/]"),
+                    Label(
+                        f"◆ {t('option.create_links')}\n[#e9d5ff]  {t('option.create_links_desc')}[/]",
+                        id="create-links-label",
+                    ),
                     id="create-links",
                 ),
                 ListItem(
-                    Label("◇ Settings\n[#e9d5ff]  vault & app settings[/]"),
+                    Label(
+                        f"◇ {t('option.settings')}\n[#e9d5ff]  {t('option.settings_desc')}[/]",
+                        id="settings-label",
+                    ),
                     id="settings",
                 ),
                 id="options-list",
@@ -97,24 +115,28 @@ class OptionScreen(Screen):
             id="actions-card",
             classes="glass glass-accent",
         )
-        actions_card.border_title = "Actions"
+        actions_card.border_title = t("option.actions")
 
         specs_card = Vertical(
-            Static(f"[#9f95b8]Model   [/] [#c4b5fd]{info['model_short']}[/]", id="spec-model", classes="spec-line"),
-            Static(f"[#9f95b8]Server  [/] [#ede9fe]{info['endpoint']}[/]", id="spec-endpoint", classes="spec-line"),
+            Static(f"[#9f95b8]{t('option.spec_model'):<8}[/] [#c4b5fd]{info['model_short']}[/]", id="spec-model", classes="spec-line"),
+            Static(f"[#9f95b8]{t('option.spec_server'):<8}[/] [#ede9fe]{info['endpoint']}[/]", id="spec-endpoint", classes="spec-line"),
             Static(
-                f"[#9f95b8]Vector  [/] [#5eead4]{info['dimensions']}d[/] [#7e7498]• {info['similarity']}[/]",
+                f"[#9f95b8]{t('option.spec_vector'):<8}[/] [#5eead4]{info['dimensions']}d[/] [#7e7498]• {info['similarity']}[/]",
                 id="spec-vector",
                 classes="spec-line",
             ),
-            Static(f"[#9f95b8]Store   [/] [#ede9fe]{info['engine']}[/]", id="spec-db", classes="spec-line"),
-            Static(f"[#9f95b8]File    [/] [#ede9fe]{info['db_name']}[/]", id="spec-col", classes="spec-line"),
-            Static(f"[#9f95b8]Indexed [/] [#5eead4]{info['indexed_count']} notes[/]", id="spec-idx", classes="spec-line"),
-            Static("[#7e7498]Press [bold #f5b971]c[/bold #f5b971] for full paths[/]", classes="spec-dim"),
+            Static(f"[#9f95b8]{t('option.spec_store'):<8}[/] [#ede9fe]{info['engine']}[/]", id="spec-db", classes="spec-line"),
+            Static(f"[#9f95b8]{t('option.spec_file'):<8}[/] [#ede9fe]{info['db_name']}[/]", id="spec-col", classes="spec-line"),
+            Static(f"[#9f95b8]{t('option.spec_indexed'):<8}[/] [#5eead4]{t('option.notes_unit', count=info['indexed_count'])}[/]", id="spec-idx", classes="spec-line"),
+            Static(
+                f"[#7e7498]{t('option.config_hint_rich', key='[bold #f5b971]c[/bold #f5b971]')}[/]",
+                id="spec-hint",
+                classes="spec-dim",
+            ),
             id="specs-card",
             classes="glass",
         )
-        specs_card.border_title = "Engine"
+        specs_card.border_title = t("option.engine")
 
         right_stage = Vertical(actions_card, specs_card, id="right-stage")
 
@@ -123,30 +145,29 @@ class OptionScreen(Screen):
             Static(f"[#9f95b8]BASE_DIR   [/] [#ede9fe]{short_path(str(info['base_dir']), 58)}[/]", id="cfg-base", classes="spec-line"),
             Static(f"[#9f95b8]TARGET_DIR [/] [#ede9fe]{short_path(str(info['target_dir']), 58)}[/]", id="cfg-target", classes="spec-line"),
             Static(f"[#9f95b8]MODEL      [/] [#c4b5fd]{info['model']}[/]", id="cfg-model", classes="spec-line"),
-            Static(f"[#9f95b8]ENDPOINT   [/] [#ede9fe]{info['endpoint']}[/]", classes="spec-line"),
-            Static(f"[#9f95b8]ENGINE     [/] [#ede9fe]{info['engine']}[/]", classes="spec-line"),
+            Static(f"[#9f95b8]ENDPOINT   [/] [#ede9fe]{info['endpoint']}[/]", id="cfg-endpoint", classes="spec-line"),
+            Static(f"[#9f95b8]ENGINE     [/] [#ede9fe]{info['engine']}[/]", id="cfg-engine", classes="spec-line"),
             Static(f"[#9f95b8]VECTOR_DB  [/] [#ede9fe]{short_path(str(info['db_path']), 58)}[/]", id="cfg-db", classes="spec-line"),
-            Static(f"[#9f95b8]INDEXED    [/] [#5eead4]{info['indexed_count']} notes[/]", id="cfg-indexed", classes="spec-line"),
+            Static(f"[#9f95b8]INDEXED    [/] [#5eead4]{t('option.notes_unit', count=info['indexed_count'])}[/]", id="cfg-indexed", classes="spec-line"),
             Static(f"[#9f95b8]DIMENSIONS [/] [#5eead4]{info['dimensions']}[/]", id="cfg-dimensions", classes="spec-line"),
-            Static(f"[#9f95b8]SIMILARITY [/] [#f5b971]{info['similarity']}[/]", classes="spec-line"),
-            Static(f"[#9f95b8]MAX LINKS  [/] [#ede9fe]{info['links_limit']} per note[/]", classes="spec-line"),
+            Static(f"[#9f95b8]SIMILARITY [/] [#f5b971]{info['similarity']}[/]", id="cfg-similarity", classes="spec-line"),
+            Static(f"[#9f95b8]MAX LINKS  [/] [#ede9fe]{t('option.links_per_note', count=info['links_limit'])}[/]", id="cfg-links", classes="spec-line"),
             Static("", classes="spec-line"),
-            Static("[#7e7498]Read-only view from .env & configuration.py — press [bold #f5b971]c[/bold #f5b971] or [bold #f5b971]o[/bold #f5b971] to return[/]", classes="spec-dim"),
+            Static(
+                f"[#7e7498]{t('option.return_hint_rich', c='[bold #f5b971]c[/bold #f5b971]', o='[bold #f5b971]o[/bold #f5b971]')}[/]",
+                id="cfg-return-hint",
+                classes="spec-dim",
+            ),
             id="config-card",
             classes="glass glass-accent hidden",
         )
-        config_card.border_title = "◇ Full Configuration"
-        config_card.border_subtitle = "read-only"
+        config_card.border_title = f"◇ {t('option.full_config')}"
+        config_card.border_subtitle = t("option.read_only")
 
         yield Horizontal(left_stage, right_stage, config_card, id="stage")
         yield Horizontal(
-            Static(
-                "[on #282040][#f5b971] Enter [/][/] [#9f95b8]Launch[/]   "
-                "[on #282040][#f5b971] c [/][/] [#9f95b8]Config[/]   "
-                "[on #282040][#f5b971] q [/][/] [#9f95b8]Quit[/]",
-                id="keybar-left",
-            ),
-            Static("[#5eead4]◇[/] local mode", id="keybar-right"),
+            Static(_keybar_left_markup(), id="keybar-left"),
+            Static(f"[#5eead4]◇[/] {t('option.local_mode')}", id="keybar-right"),
             id="keybar",
         )
 
@@ -168,23 +189,53 @@ class OptionScreen(Screen):
 
     def _refresh_info(self) -> None:
         info = get_dashboard_info()
+        self.query_one("#brand-left", Static).update(_brand_left_markup())
         self.query_one("#brand-badges", Static).update(_brand_badges_markup(info))
         self.query_one("#graph-art", Static).update(
             build_graph_art(list(info["samples"]), bool(info["target_dir"]))
         )
+        self.query_one("#kpi-notes-label", Static).update(t("kpi.notes"))
+        self.query_one("#kpi-backups-label", Static).update(t("kpi.backups"))
+        self.query_one("#kpi-queue-label", Static).update(t("kpi.queue"))
         self.query_one("#kpi-notes-val", Static).update(str(info["notes_count"]))
         self.query_one("#kpi-backups-val", Static).update(str(info["backups"]))
         qc = info["checkpoints"]
-        self.query_one("#kpi-queue-val", Static).update(f"{qc} resume" if qc else "0")
+        self.query_one("#kpi-queue-val", Static).update(
+            t("option.queue_resume", count=qc) if qc else "0"
+        )
+        self.query_one("#create-links-label", Label).update(
+            f"◆ {t('option.create_links')}\n[#e9d5ff]  {t('option.create_links_desc')}[/]"
+        )
+        self.query_one("#settings-label", Label).update(
+            f"◇ {t('option.settings')}\n[#e9d5ff]  {t('option.settings_desc')}[/]"
+        )
+        self.query_one("#actions-card", Vertical).border_title = t("option.actions")
+        self.query_one("#specs-card", Vertical).border_title = t("option.engine")
+        self.query_one("#config-card", Vertical).border_title = f"◇ {t('option.full_config')}"
+        self.query_one("#config-card", Vertical).border_subtitle = t("option.read_only")
+
         self.query_one("#spec-model", Static).update(
-            f"[#9f95b8]Model   [/] [#c4b5fd]{info['model_short']}[/]"
+            f"[#9f95b8]{t('option.spec_model'):<8}[/] [#c4b5fd]{info['model_short']}[/]"
+        )
+        self.query_one("#spec-endpoint", Static).update(
+            f"[#9f95b8]{t('option.spec_server'):<8}[/] [#ede9fe]{info['endpoint']}[/]"
         )
         self.query_one("#spec-vector", Static).update(
-            f"[#9f95b8]Vector  [/] [#5eead4]{info['dimensions']}d[/] [#7e7498]• {info['similarity']}[/]"
+            f"[#9f95b8]{t('option.spec_vector'):<8}[/] [#5eead4]{info['dimensions']}d[/] [#7e7498]• {info['similarity']}[/]"
+        )
+        self.query_one("#spec-db", Static).update(
+            f"[#9f95b8]{t('option.spec_store'):<8}[/] [#ede9fe]{info['engine']}[/]"
+        )
+        self.query_one("#spec-col", Static).update(
+            f"[#9f95b8]{t('option.spec_file'):<8}[/] [#ede9fe]{info['db_name']}[/]"
         )
         self.query_one("#spec-idx", Static).update(
-            f"[#9f95b8]Indexed [/] [#5eead4]{info['indexed_count']} notes[/]"
+            f"[#9f95b8]{t('option.spec_indexed'):<8}[/] [#5eead4]{t('option.notes_unit', count=info['indexed_count'])}[/]"
         )
+        self.query_one("#spec-hint", Static).update(
+            f"[#7e7498]{t('option.config_hint_rich', key='[bold #f5b971]c[/bold #f5b971]')}[/]"
+        )
+
         self.query_one("#cfg-model", Static).update(
             f"[#9f95b8]MODEL      [/] [#c4b5fd]{info['model']}[/]"
         )
@@ -192,7 +243,7 @@ class OptionScreen(Screen):
             f"[#9f95b8]DIMENSIONS [/] [#5eead4]{info['dimensions']}[/]"
         )
         self.query_one("#cfg-indexed", Static).update(
-            f"[#9f95b8]INDEXED    [/] [#5eead4]{info['indexed_count']} notes[/]"
+            f"[#9f95b8]INDEXED    [/] [#5eead4]{t('option.notes_unit', count=info['indexed_count'])}[/]"
         )
         self.query_one("#cfg-base", Static).update(
             f"[#9f95b8]BASE_DIR   [/] [#ede9fe]{short_path(str(info['base_dir']), 58)}[/]"
@@ -200,7 +251,33 @@ class OptionScreen(Screen):
         self.query_one("#cfg-target", Static).update(
             f"[#9f95b8]TARGET_DIR [/] [#ede9fe]{short_path(str(info['target_dir']), 58)}[/]"
         )
+        self.query_one("#cfg-db", Static).update(
+            f"[#9f95b8]VECTOR_DB  [/] [#ede9fe]{short_path(str(info['db_path']), 58)}[/]"
+        )
+        self.query_one("#cfg-links", Static).update(
+            f"[#9f95b8]MAX LINKS  [/] [#ede9fe]{t('option.links_per_note', count=info['links_limit'])}[/]"
+        )
+        self.query_one("#cfg-return-hint", Static).update(
+            f"[#7e7498]{t('option.return_hint_rich', c='[bold #f5b971]c[/bold #f5b971]', o='[bold #f5b971]o[/bold #f5b971]')}[/]"
+        )
+        self.query_one("#keybar-left", Static).update(_keybar_left_markup())
         self.query_one("#settings-view", SettingsView).refresh_labels()
+
+        graph_card = self.query_one("#graph-card", Vertical)
+        if self._showing_settings:
+            graph_card.border_title = f"◇ {t('settings.title')}"
+            graph_card.border_subtitle = t("option.esc_to_close")
+            self.query_one("#keybar-right", Static).update(
+                f"[#f5b971]◇[/] {t('option.settings_mode')}"
+            )
+        else:
+            graph_card.border_title = f"◇ {t('option.vault_map')}"
+            graph_card.border_subtitle = t("option.preview")
+            self.query_one("#keybar-right", Static).update(
+                f"[#f5b971]◇[/] {t('option.config_view')}"
+                if self._showing_config
+                else f"[#5eead4]◇[/] {t('option.local_mode')}"
+            )
 
     def _apply_view(self, show_config: bool, show_settings: bool = False) -> None:
         self._showing_config = show_config
@@ -214,15 +291,19 @@ class OptionScreen(Screen):
         self.query_one("#settings-view").set_class(not self._showing_settings, "hidden")
 
         if self._showing_settings:
-            graph_card.border_title = "◇ Settings"
-            graph_card.border_subtitle = "Esc to close"
-            self.query_one("#keybar-right", Static).update("[#f5b971]◇[/] settings")
+            graph_card.border_title = f"◇ {t('settings.title')}"
+            graph_card.border_subtitle = t("option.esc_to_close")
+            self.query_one("#keybar-right", Static).update(
+                f"[#f5b971]◇[/] {t('option.settings_mode')}"
+            )
             self.query_one("#settings-view", SettingsView).focus_first()
         else:
-            graph_card.border_title = "◇ Vault Map"
-            graph_card.border_subtitle = "preview"
+            graph_card.border_title = f"◇ {t('option.vault_map')}"
+            graph_card.border_subtitle = t("option.preview")
             self.query_one("#keybar-right", Static).update(
-                "[#f5b971]◇[/] config view" if show_config else "[#5eead4]◇[/] local mode"
+                f"[#f5b971]◇[/] {t('option.config_view')}"
+                if show_config
+                else f"[#5eead4]◇[/] {t('option.local_mode')}"
             )
             if not show_config:
                 self.query_one("#options-list", ListView).focus()

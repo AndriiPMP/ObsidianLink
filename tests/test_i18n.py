@@ -166,13 +166,20 @@ def test_settings_language_picker_tui_flow(tmp_path, monkeypatch):
             await pilot.press("enter")
             await pilot.pause()
 
-            # Language changed and LanguageScreen closed back to Settings
+            # Language changed and LanguageScreen closed back to Settings — full UI retranslated live
             assert isinstance(app.screen, OptionScreen)
             assert not app.screen.query_one("#settings-view").has_class("hidden")
             assert os.environ["APP_LANG"] == "ja"
             assert configuration.APP_LANG == "ja"
             assert dotenv_values(fake_env)["APP_LANG"] == "ja"
             assert "日本語 (ja)" in str(app.screen.query_one("#set-language-label", Label).content)
+            assert "設定" in str(app.screen.query_one("#settings-label", Label).content)
+            assert "リンク作成" in str(app.screen.query_one("#create-links-label", Label).content)
+            assert "ルートディレクトリ" in str(app.screen.query_one("#set-base-dir-label", Label).content)
+            assert "モデル" in str(app.screen.query_one("#spec-model", Static).content)
+            assert "設定" in str(app.screen.query_one("#graph-card").border_title)
+            assert "言語" in str(app.screen.query_one("#set-language-label", Label).content)
+            assert "終了" in str(app.screen.query_one("#keybar-left", Static).content)
 
             # Re-opening highlights 'ja' now
             await pilot.press("down", "down", "down", "down", "down", "enter")

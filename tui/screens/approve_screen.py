@@ -3,6 +3,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Label, Static
 
+from locales import t
 from tui.ui_info import preview_target_path
 
 
@@ -13,14 +14,14 @@ class ConfirmScreen(ModalScreen[bool]):
         self,
         target_dir: str,
         *,
-        title: str = "◇ Confirm Run",
-        question: str = "Start processing?",
+        title: str | None = None,
+        question: str | None = None,
         summary: str | None = None,
     ) -> None:
         super().__init__()
         self.target_dir = target_dir
-        self._title = title
-        self._question = question
+        self._title = title if title is not None else f"◇ {t('confirm.title')}"
+        self._question = question if question is not None else t("confirm.question")
         self._summary = summary
 
     def compose(self) -> ComposeResult:
@@ -33,8 +34,8 @@ class ConfirmScreen(ModalScreen[bool]):
             Static(summary, id="confirm-meta", markup=False),
             Static(self._question, id="confirm-question"),
             Horizontal(
-                Button("Yes", id="yes"),
-                Button("No", id="no"),
+                Button(t("btn.yes"), id="yes"),
+                Button(t("btn.no"), id="no"),
                 classes="button-row",
             ),
             id="confirm-dialog",

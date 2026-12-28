@@ -124,7 +124,7 @@ def set_language(
     return code
 
 
-def t(key: str, *, lang: str | None = None, **kwargs: Any) -> str:
+def t(key: str, /, *, lang: str | None = None, **kwargs: Any) -> str:
     """Translate key using active language, falling back to DEFAULT_LANGUAGE, then key."""
     active = _normalize_lang(lang) if lang is not None else get_language()
 

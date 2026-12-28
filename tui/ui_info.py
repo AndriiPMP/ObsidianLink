@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 import configuration
+from locales import t
 from script.others.ai_integr import client as ai_client
 from script.storage.vector_store import count_documents
 from script.task_queue import STATE_DIR
@@ -16,10 +17,10 @@ _MAX_LIVE_DIRS = 80
 
 def short_path(raw: str | None, max_len: int = 34) -> str:
     if not raw:
-        return "not set"
+        return t("option.not_set")
     text = str(raw).strip()
     if not text:
-        return "not set"
+        return t("option.not_set")
     if len(text) <= max_len:
         return text
     name = Path(text).name or text
@@ -68,16 +69,16 @@ def _scan_notes(directory: str | None, max_dirs: int | None = None) -> tuple[str
 def preview_target_path(raw: str) -> tuple[bool, str]:
     text = raw.strip()
     if not text:
-        return False, "Enter a folder or note path"
+        return False, t("adress.hint")
     path = Path(text)
     if len(text) < 3 or not path.exists():
-        return False, "Path not found on disk"
+        return False, t("adress.preview_not_found")
     if path.is_file():
         if path.suffix.lower() == ".md":
-            return True, f"Single markdown note: {path.name}"
-        return True, f"File selected: {path.name}"
+            return True, t("adress.preview_single", name=path.name)
+        return True, t("adress.preview_file", name=path.name)
     count, _ = _scan_notes(text, max_dirs=_MAX_LIVE_DIRS)
-    return True, f"Ready — {count} markdown note(s) detected"
+    return True, t("adress.preview_ready", count=count)
 
 
 def _count_checkpoints() -> int:
@@ -109,16 +110,22 @@ def _trim_node(label: str, limit: int = 12) -> str:
 
 
 def build_graph_art(samples: list[str], target_set: bool) -> str:
+    defaults = [
+        t("option.graph_node_index"),
+        t("option.graph_node_notes"),
+        t("option.graph_node_links"),
+        t("option.graph_node_vault"),
+    ]
     if not samples:
-        nodes = ["index", "notes", "links", "vault"]
-        hint = "[#7e7498]no notes detected — set TARGET_DIR to scan[/]"
+        nodes = [_trim_node(n, 11) for n in defaults]
+        hint = f"[#7e7498]{t('option.graph_no_notes')}[/]"
     else:
-        defaults = ["index", "notes", "links", "vault"]
         padded = [samples[i] if i < len(samples) else defaults[i] for i in range(4)]
         nodes = [_trim_node(n, 11) for n in padded]
+        status_text = t("option.graph_target_ready") if target_set else t("option.graph_vault_preview")
         hint = (
-            "[#5eead4]◇ semantic links[/]  [#4c436b]•[/]  "
-            f"[#9f95b8]{'target ready' if target_set else 'using vault preview'}[/]"
+            f"[#5eead4]◇ {t('option.graph_semantic')}[/]  [#4c436b]•[/]  "
+            f"[#9f95b8]{status_text}[/]"
         )
 
     a, b, c, d = nodes
@@ -126,7 +133,7 @@ def build_graph_art(samples: list[str], target_set: bool) -> str:
         f"  [#a78bfa]◆[/] [#ede9fe]{a:<11}[/]  [#4c436b]─────[/]  [#f5b971]◇[/] [#ede9fe]{b}[/]",
         "     [#4c436b]╲              ╱[/]",
         "      [#a78bfa]╲[/]  [#5eead4]cos ≥ 0.775[/]  [#f5b971]╱[/]",
-        "       [#f5b971]◆[/] [#ede9fe]vector hub[/]",
+        f"       [#f5b971]◆[/] [#ede9fe]{t('option.graph_vector_hub')}[/]",
         "      [#4c436b]╱              ╲[/]",
         f"  [#5eead4]◇[/] [#ede9fe]{c:<11}[/]  [#4c436b]─────[/]  [#a78bfa]◆[/] [#ede9fe]{d}[/]",
         "",
@@ -154,7 +161,7 @@ def get_dashboard_info() -> dict[str, str | int | list[str]]:
     dimensions = _get_vector_dimensions()
     db_path = os.getenv("VECTOR_DB_PATH", "").strip() or str(configuration.VECTOR_DB_PATH)
     endpoint = str(ai_client.base_url).rstrip("/").replace("http://", "").replace("https://", "")
-    vault_name = Path(base_dir).name if base_dir else "unset"
+    vault_name = Path(base_dir).name if base_dir else t("option.unset")
     scan_dir = target_dir if (target_dir and Path(target_dir).exists()) else base_dir
     notes_count, samples = _scan_notes(scan_dir, max_dirs=_MAX_LIVE_DIRS)
     return {
@@ -168,7 +175,7 @@ def get_dashboard_info() -> dict[str, str | int | list[str]]:
         "indexed_count": count_documents(db_path),
         "base_dir": base_dir,
         "target_dir": target_dir,
-        "vault_name": vault_name or "unset",
+        "vault_name": vault_name or t("option.unset"),
         "notes_count": notes_count,
         "samples": samples,
         "checkpoints": _count_checkpoints(),

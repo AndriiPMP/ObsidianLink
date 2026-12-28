@@ -7,6 +7,7 @@ from pathlib import Path
 
 from dotenv import set_key
 
+from locales import t
 from script.others.set_base_dir import normalize_dir_path
 
 ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
@@ -25,13 +26,13 @@ def is_store_files_configured() -> bool:
 def validate_store_files(raw: str) -> tuple[bool, str]:
     text = normalize_dir_path(raw)
     if not text:
-        return False, "Введите путь к папке с заметками"
+        return False, t("store_files.hint")
     path = Path(text).expanduser()
     if not path.exists():
-        return False, "Указанный путь не найден на диске"
+        return False, t("store_files.not_found")
     if not path.is_dir():
-        return False, "Путь должен вести к папке, а не к файлу"
-    return True, f"Папка найдена: {path.resolve()}"
+        return False, t("store_files.not_dir")
+    return True, t("store_files.valid", path=path.resolve())
 
 
 def set_store_files(
