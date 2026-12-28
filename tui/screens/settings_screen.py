@@ -2,12 +2,14 @@ from textual.app import ComposeResult
 from textual.containers import Vertical
 from textual.widgets import Label, ListItem, ListView
 
+from locales import get_language, get_language_name
 from script.check_embedding_model import is_embedding_model_running
 from script.check_store_files import get_store_files, validate_store_files
 from script.reload_store_files import reload_store_files
 from tui.screens.approve_screen import ConfirmScreen
 from tui.screens.base_dir_screen import BaseDirScreen
 from tui.screens.embedding_model_screen import EmbeddingModelScreen
+from tui.screens.language_screen import LanguageScreen
 from tui.screens.progress_screen import ProgressScreen
 from tui.screens.store_files_screen import StoreFilesScreen
 from tui.screens.warnings.embedding_warning import EmbeddingWarningScreen
@@ -38,8 +40,21 @@ class SettingsView(Vertical):
                 Label("◆ Выбор модели для связей\n[#e9d5ff]  set embedding model & dimensions[/]"),
                 id="set-embedding-model",
             ),
+            ListItem(
+                Label(self._language_item_markup(), id="set-language-label"),
+                id="set-language",
+            ),
             id="settings-list",
         )
+
+    @staticmethod
+    def _language_item_markup() -> str:
+        code = get_language()
+        name = get_language_name(code)
+        return f"◆ Выбор языка\n[#e9d5ff]  {name} ({code})[/]"
+
+    def refresh_labels(self) -> None:
+        self.query_one("#set-language-label", Label).update(self._language_item_markup())
 
     def focus_first(self) -> None:
         settings_list = self.query_one("#settings-list", ListView)
@@ -53,6 +68,8 @@ class SettingsView(Vertical):
             self.app.push_screen(StoreFilesScreen())
         elif item_id == "set-embedding-model":
             self.app.push_screen(EmbeddingModelScreen())
+        elif item_id == "set-language":
+            self.app.push_screen(LanguageScreen())
         elif item_id == "reload-store-files":
             current_store = get_store_files()
             _ok, summary = validate_store_files(current_store)

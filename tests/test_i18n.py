@@ -1,14 +1,19 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 
 import pytest
 from dotenv import dotenv_values
+from textual.widgets import Label, ListView, Static
 
 import configuration
 import locales
 from locales import i18n
+from tui.app import ObsidianAuto
+from tui.screens.language_screen import LanguageScreen
+from tui.screens.option_screen import OptionScreen
 
 EXPECTED_CODES = {"en", "ru", "uk", "de", "fr", "es", "pt", "ko", "zh", "ja"}
 
@@ -97,3 +102,82 @@ def test_set_language_persists_to_env(tmp_path, monkeypatch):
     assert os.environ["APP_LANG"] == "uk"
     assert configuration.APP_LANG == "uk"
     assert dotenv_values(fake_env)["APP_LANG"] == "uk"
+
+
+def test_settings_language_picker_tui_flow(tmp_path, monkeypatch):
+    vault = tmp_path / "vault"
+    vault.mkdir()
+    fake_env = tmp_path / ".env"
+    fake_env.write_text("APP_LANG=ru\n", encoding="utf-8")
+
+    monkeypatch.setenv("BASE_DIR", str(vault))
+    monkeypatch.setenv("STORE_FILES", str(vault))
+    monkeypatch.setenv("VECTOR_DB_PATH", str(tmp_path / "vectors.db"))
+    monkeypatch.setenv("APP_LANG", "ru")
+    monkeypatch.setattr(configuration, "APP_LANG", "ru")
+    monkeypatch.setattr(i18n, "ENV_PATH", fake_env)
+
+    async def run():
+        app = ObsidianAuto()
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            # Open Settings
+            await pilot.press("down", "enter")
+            await pilot.pause()
+            sl = app.screen.query_one("#settings-list", ListView)
+            assert [c.id for c in sl.children] == [
+                "settings-back",
+                "set-base-dir",
+                "set-store-files",
+                "reload-store-files",
+                "set-embedding-model",
+                "set-language",
+            ]
+
+            # Open "Выбор языка"
+            await pilot.press("down", "down", "down", "down", "down", "enter")
+            await pilot.pause()
+            assert isinstance(app.screen, LanguageScreen)
+
+            lang_list = app.screen.query_one("#language-list", ListView)
+            codes = [item.id.removeprefix("lang-") for item in lang_list.children]
+            assert set(codes) == EXPECTED_CODES
+            # Current language ('ru') is highlighted and marked
+            assert lang_list.highlighted_child is not None
+            assert lang_list.highlighted_child.id == "lang-ru"
+            current_line = str(app.screen.query_one("#current-language-line", Static).content)
+            assert "Русский" in current_line
+
+            # Escape closes without changing language
+            await pilot.press("escape")
+            await pilot.pause()
+            assert isinstance(app.screen, OptionScreen)
+            assert not app.screen.query_one("#settings-view").has_class("hidden")
+            assert os.environ["APP_LANG"] == "ru"
+
+            # Re-open and pick Japanese ('ja')
+            await pilot.press("down", "down", "down", "down", "down", "enter")
+            await pilot.pause()
+            assert isinstance(app.screen, LanguageScreen)
+            lang_list = app.screen.query_one("#language-list", ListView)
+            ja_index = [item.id for item in lang_list.children].index("lang-ja")
+            lang_list.index = ja_index
+            await pilot.pause()
+            await pilot.press("enter")
+            await pilot.pause()
+
+            # Language changed and LanguageScreen closed back to Settings
+            assert isinstance(app.screen, OptionScreen)
+            assert not app.screen.query_one("#settings-view").has_class("hidden")
+            assert os.environ["APP_LANG"] == "ja"
+            assert configuration.APP_LANG == "ja"
+            assert dotenv_values(fake_env)["APP_LANG"] == "ja"
+            assert "日本語 (ja)" in str(app.screen.query_one("#set-language-label", Label).content)
+
+            # Re-opening highlights 'ja' now
+            await pilot.press("down", "down", "down", "down", "down", "enter")
+            await pilot.pause()
+            assert isinstance(app.screen, LanguageScreen)
+            assert app.screen.query_one("#language-list", ListView).highlighted_child.id == "lang-ja"
+
+    asyncio.run(run())

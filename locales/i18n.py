@@ -76,6 +76,15 @@ def get_language() -> str:
     return DEFAULT_LANGUAGE
 
 
+def get_language_name(lang: str | None = None) -> str:
+    """Return the native display name for the given (or active) language code."""
+    code = _normalize_lang(lang) if lang is not None else get_language()
+    installed = available_languages()
+    if code in installed:
+        return installed[code]
+    return SUPPORTED_LANGUAGES.get(code, SUPPORTED_LANGUAGES[DEFAULT_LANGUAGE])
+
+
 def load_translations(lang: str | None = None) -> dict[str, str]:
     """Load and cache flat key-value translations for the specified language code."""
     code = _normalize_lang(lang) if lang is not None else get_language()

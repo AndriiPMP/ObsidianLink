@@ -108,6 +108,7 @@ def test_settings_embedding_model_tui_flow(tmp_path, monkeypatch):
                 "set-store-files",
                 "reload-store-files",
                 "set-embedding-model",
+                "set-language",
             ]
 
             # Open "Выбор модели для связей"

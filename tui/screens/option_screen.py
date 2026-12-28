@@ -200,6 +200,7 @@ class OptionScreen(Screen):
         self.query_one("#cfg-target", Static).update(
             f"[#9f95b8]TARGET_DIR [/] [#ede9fe]{short_path(str(info['target_dir']), 58)}[/]"
         )
+        self.query_one("#settings-view", SettingsView).refresh_labels()
 
     def _apply_view(self, show_config: bool, show_settings: bool = False) -> None:
         self._showing_config = show_config
