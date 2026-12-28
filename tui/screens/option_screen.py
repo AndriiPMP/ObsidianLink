@@ -175,6 +175,22 @@ class OptionScreen(Screen):
         options = self.query_one("#options-list", ListView)
         options.index = 0
         options.focus()
+        self.call_after_refresh(self._update_graph_art)
+
+    def on_resize(self) -> None:
+        self.call_after_refresh(self._update_graph_art)
+
+    def _update_graph_art(self) -> None:
+        if not self.is_mounted:
+            return
+        card = self.query_one("#graph-card", Vertical)
+        width = card.content_region.width
+        height = card.content_region.height
+        if width <= 0 or height <= 0:
+            return
+        self.query_one("#graph-art", Static).update(
+            build_graph_art(width=width, height=height)
+        )
 
     def on_screen_resume(self) -> None:
         self._refresh_info()
@@ -191,9 +207,7 @@ class OptionScreen(Screen):
         info = get_dashboard_info()
         self.query_one("#brand-left", Static).update(_brand_left_markup())
         self.query_one("#brand-badges", Static).update(_brand_badges_markup(info))
-        self.query_one("#graph-art", Static).update(
-            build_graph_art(list(info["samples"]), bool(info["target_dir"]))
-        )
+        self._update_graph_art()
         self.query_one("#kpi-notes-label", Static).update(t("kpi.notes"))
         self.query_one("#kpi-backups-label", Static).update(t("kpi.backups"))
         self.query_one("#kpi-queue-label", Static).update(t("kpi.queue"))

@@ -109,37 +109,122 @@ def _trim_node(label: str, limit: int = 12) -> str:
     return clean[: limit - 1] + "…"
 
 
-def build_graph_art(samples: list[str], target_set: bool) -> str:
-    defaults = [
-        t("option.graph_node_index"),
-        t("option.graph_node_notes"),
-        t("option.graph_node_links"),
-        t("option.graph_node_vault"),
-    ]
-    if not samples:
-        nodes = [_trim_node(n, 11) for n in defaults]
-        hint = f"[#7e7498]{t('option.graph_no_notes')}[/]"
-    else:
-        padded = [samples[i] if i < len(samples) else defaults[i] for i in range(4)]
-        nodes = [_trim_node(n, 11) for n in padded]
-        status_text = t("option.graph_target_ready") if target_set else t("option.graph_vault_preview")
-        hint = (
-            f"[#5eead4]◇ {t('option.graph_semantic')}[/]  [#4c436b]•[/]  "
-            f"[#9f95b8]{status_text}[/]"
-        )
+_GRAPH_NODES: tuple[tuple[float, float, str, str], ...] = (
+    (0.50, 0.48, "◉", "bold #f5b971"),
+    (0.32, 0.30, "●", "#a78bfa"),
+    (0.69, 0.28, "●", "#5eead4"),
+    (0.31, 0.72, "●", "#5eead4"),
+    (0.68, 0.74, "●", "#a78bfa"),
+    (0.50, 0.16, "○", "#c4b5fd"),
+    (0.51, 0.85, "○", "#c4b5fd"),
+    (0.15, 0.48, "○", "#c4b5fd"),
+    (0.86, 0.49, "○", "#c4b5fd"),
+    (0.17, 0.19, "○", "#a78bfa"),
+    (0.83, 0.16, "○", "#a78bfa"),
+    (0.13, 0.82, "○", "#a78bfa"),
+    (0.88, 0.82, "○", "#5eead4"),
+    (0.04, 0.12, "·", "#7e7498"),
+    (0.04, 0.36, "·", "#7e7498"),
+    (0.03, 0.66, "·", "#7e7498"),
+    (0.24, 0.94, "·", "#7e7498"),
+    (0.36, 0.06, "·", "#7e7498"),
+    (0.64, 0.05, "·", "#7e7498"),
+    (0.96, 0.08, "·", "#7e7498"),
+    (0.97, 0.35, "·", "#7e7498"),
+    (0.96, 0.66, "·", "#7e7498"),
+    (0.76, 0.94, "·", "#7e7498"),
+    (0.41, 0.56, "·", "#9f95b8"),
+    (0.60, 0.42, "·", "#9f95b8"),
+    (0.45, 0.95, "·", "#7e7498"),
+)
 
-    a, b, c, d = nodes
-    lines = [
-        f"  [#a78bfa]◆[/] [#ede9fe]{a:<11}[/]  [#4c436b]─────[/]  [#f5b971]◇[/] [#ede9fe]{b}[/]",
-        "     [#4c436b]╲              ╱[/]",
-        "      [#a78bfa]╲[/]  [#5eead4]cos ≥ 0.775[/]  [#f5b971]╱[/]",
-        f"       [#f5b971]◆[/] [#ede9fe]{t('option.graph_vector_hub')}[/]",
-        "      [#4c436b]╱              ╲[/]",
-        f"  [#5eead4]◇[/] [#ede9fe]{c:<11}[/]  [#4c436b]─────[/]  [#a78bfa]◆[/] [#ede9fe]{d}[/]",
-        "",
-        f"  {hint}",
-    ]
-    return "\n".join(lines)
+_GRAPH_EDGES: tuple[tuple[int, int], ...] = (
+    (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 23), (0, 24),
+    (1, 5), (1, 7), (1, 9),
+    (2, 5), (2, 8), (2, 10),
+    (3, 6), (3, 7), (3, 11), (3, 23),
+    (4, 6), (4, 8), (4, 12), (4, 24),
+    (9, 13), (9, 14), (7, 14), (7, 15), (11, 15),
+    (11, 16), (3, 16), (6, 25),
+    (5, 17), (9, 17),
+    (5, 18), (10, 18),
+    (10, 19), (10, 20), (8, 20),
+    (8, 21), (12, 21), (12, 22), (4, 22),
+)
+
+_BRAILLE_DOTS = (
+    (0x01, 0x08),
+    (0x02, 0x10),
+    (0x04, 0x20),
+    (0x40, 0x80),
+)
+
+
+def build_graph_art(
+    samples: list[str] | None = None,
+    target_set: bool = False,
+    *,
+    width: int = 41,
+    height: int = 12,
+) -> str:
+    """Return a static Obsidian-style Braille graph dynamically scaled to width x height."""
+    w = max(16, width)
+    h = max(6, height)
+    pw, ph = w * 2, h * 4
+    bits = [[0] * w for _ in range(h)]
+
+    def plot(px: int, py: int) -> None:
+        if 0 <= px < pw and 0 <= py < ph:
+            bits[py // 4][px // 2] |= _BRAILLE_DOTS[py % 4][px % 2]
+
+    def draw_line(x0: int, y0: int, x1: int, y1: int) -> None:
+        steps = max(abs(x1 - x0), abs(y1 - y0))
+        if steps == 0:
+            plot(x0, y0)
+            return
+        for s in range(steps + 1):
+            plot(round(x0 + (x1 - x0) * s / steps), round(y0 + (y1 - y0) * s / steps))
+
+    pad_x = 1 if w >= 20 else 0
+    span_x = max(1, w - 1 - 2 * pad_x)
+    span_y = max(1, h - 1)
+    pts = [(round(pad_x + x * span_x), round(y * span_y)) for x, y, _, _ in _GRAPH_NODES]
+
+    for a, b in _GRAPH_EDGES:
+        ax, ay = pts[a]
+        bx, by = pts[b]
+        draw_line(ax * 2 + 1, ay * 4 + 2, bx * 2 + 1, by * 4 + 2)
+
+    node_map = {
+        (cx, cy): (glyph, color)
+        for (cx, cy), (_, _, glyph, color) in zip(pts, _GRAPH_NODES)
+    }
+
+    rows: list[str] = []
+    for y in range(h):
+        parts: list[str] = []
+        edge_buf: list[str] = []
+
+        def flush_edge() -> None:
+            if edge_buf:
+                parts.append(f"[#4c436b]{''.join(edge_buf)}[/]")
+                edge_buf.clear()
+
+        for x in range(w):
+            node = node_map.get((x, y))
+            if node is not None:
+                flush_edge()
+                glyph, color = node
+                parts.append(f"[{color}]{glyph}[/]")
+            elif bits[y][x]:
+                edge_buf.append(chr(0x2800 + bits[y][x]))
+            else:
+                flush_edge()
+                parts.append(" ")
+        flush_edge()
+        rows.append("".join(parts))
+
+    return "\n".join(rows)
 
 
 def _get_vector_dimensions() -> int:
