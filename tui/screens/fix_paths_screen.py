@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from pathlib import Path
 
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
@@ -6,23 +7,20 @@ from textual.screen import Screen
 from textual.widgets import Button, Input, Label, Static
 
 from locales import t
-from script.others.set_base_dir import normalize_dir_path
+from script.assembled.assembled_fix_paths import fix_paths
+from script.others.set_base_dir import get_base_dir, normalize_dir_path
+from tui.screens.progress_screen import ProgressScreen
 from tui.ui_info import get_dashboard_info
 
 
-def _run_fix_paths_stub(target_path: str) -> None:
-    """Placeholder handler called with the user-provided path on Confirm."""
-    _ = target_path
-
-
 class FixPathsScreen(Screen):
-    """Screen for entering a path whose broken wikilinks will be repaired."""
+    """Screen for entering a folder/file path whose broken wikilinks will be repaired."""
 
     BINDINGS = [("escape", "go_back", "Back")]
 
     def __init__(self, on_confirm: Callable[[str], None] | None = None) -> None:
         super().__init__()
-        self._on_confirm = on_confirm if on_confirm is not None else _run_fix_paths_stub
+        self._on_confirm = on_confirm
 
     def compose(self) -> ComposeResult:
         info = get_dashboard_info()
@@ -83,6 +81,8 @@ class FixPathsScreen(Screen):
             return
         has_text = bool(event.value.strip())
         self.query_one("#confirm-fix-paths", Button).disabled = not has_text
+        if not has_text:
+            self.query_one("#error-text", Static).update("")
 
     def action_go_back(self) -> None:
         self.app.pop_screen()
@@ -105,4 +105,35 @@ class FixPathsScreen(Screen):
         cleaned = normalize_dir_path(raw_value)
         if not cleaned:
             return
-        self._on_confirm(cleaned)
+
+        if self._on_confirm is not None:
+            self._on_confirm(cleaned)
+            return
+
+        error = self.query_one("#error-text", Static)
+        base_dir = get_base_dir()
+        if not base_dir or not Path(base_dir).expanduser().is_dir():
+            error.update(t("fix_paths.base_dir_missing"))
+            return
+
+        target_path = Path(cleaned).expanduser()
+        if not target_path.exists():
+            error.update(t("fix_paths.invalid_path"))
+            return
+
+        error.update("")
+        resolved_target = str(target_path.resolve())
+
+        def job(on_progress=None):
+            return fix_paths(resolved_target, on_progress=on_progress)
+
+        self.app.push_screen(
+            ProgressScreen(
+                job,
+                title=f"◆ {t('fix_paths.title')}",
+                mode="fix",
+                target_path=resolved_target,
+                finish_button_label=t("btn.to_menu"),
+                return_to_settings=False,
+            )
+        )

@@ -193,5 +193,10 @@
   "fix_paths.placeholder": "노트 폴더 경로",
   "fix_paths.hint": "확인 버튼을 활성화하려면 경로를 입력하세요",
   "fix_paths.awaiting": "경로 대기 중",
-  "fix_paths.subtitle": "1 / 2단계"
+  "fix_paths.subtitle": "1 / 2단계",
+  "fix_paths.base_dir_missing": "BASE_DIR가 설정되지 않았거나 존재하지 않습니다",
+  "fix_paths.invalid_path": "디스크에서 경로를 찾을 수 없습니다",
+  "fix_paths.phase_fix": "복구",
+  "fix_paths.strip_fixing": "2. 링크 복구 중",
+  "fix_paths.interrupted": "경로 수정 중 중단됨"
 }

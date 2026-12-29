@@ -193,5 +193,10 @@
   "fix_paths.placeholder": "Шлях до папки з нотатками",
   "fix_paths.hint": "Введіть шлях, щоб активувати «Підтвердити»",
   "fix_paths.awaiting": "очікування шляху",
-  "fix_paths.subtitle": "крок 1 / 2"
+  "fix_paths.subtitle": "крок 1 / 2",
+  "fix_paths.base_dir_missing": "BASE_DIR не задано або папку не знайдено",
+  "fix_paths.invalid_path": "Вказаний шлях не знайдено на диску",
+  "fix_paths.phase_fix": "ВИПР.",
+  "fix_paths.strip_fixing": "2. Виправлення посилань",
+  "fix_paths.interrupted": "Перервано під час виправлення шляхів"
 }

@@ -193,5 +193,10 @@
   "fix_paths.placeholder": "Pfad zum Notizenordner",
   "fix_paths.hint": "Pfad eingeben, um Bestätigen zu aktivieren",
   "fix_paths.awaiting": "warte auf Pfad",
-  "fix_paths.subtitle": "Schritt 1 / 2"
+  "fix_paths.subtitle": "Schritt 1 / 2",
+  "fix_paths.base_dir_missing": "BASE_DIR ist nicht gesetzt oder existiert nicht",
+  "fix_paths.invalid_path": "Pfad auf der Festplatte nicht gefunden",
+  "fix_paths.phase_fix": "REPAR.",
+  "fix_paths.strip_fixing": "2. Links reparieren",
+  "fix_paths.interrupted": "Unterbrochen bei der Pfadreparatur"
 }

@@ -193,5 +193,10 @@
   "fix_paths.placeholder": "Ruta a la carpeta de notas",
   "fix_paths.hint": "Introduce una ruta para activar Confirmar",
   "fix_paths.awaiting": "esperando ruta",
-  "fix_paths.subtitle": "paso 1 / 2"
+  "fix_paths.subtitle": "paso 1 / 2",
+  "fix_paths.base_dir_missing": "BASE_DIR no está definido o no existe",
+  "fix_paths.invalid_path": "Ruta no encontrada en el disco",
+  "fix_paths.phase_fix": "REPAR.",
+  "fix_paths.strip_fixing": "2. Reparando enlaces",
+  "fix_paths.interrupted": "Interrumpido durante la reparación de rutas"
 }

@@ -193,5 +193,10 @@
   "fix_paths.placeholder": "Путь к папке с заметками",
   "fix_paths.hint": "Введите путь, чтобы активировать «Подтвердить»",
   "fix_paths.awaiting": "ожидание пути",
-  "fix_paths.subtitle": "шаг 1 / 2"
+  "fix_paths.subtitle": "шаг 1 / 2",
+  "fix_paths.base_dir_missing": "BASE_DIR не задан или папка не найдена",
+  "fix_paths.invalid_path": "Указанный путь не найден на диске",
+  "fix_paths.phase_fix": "ПОЧИНКА",
+  "fix_paths.strip_fixing": "2. Починка ссылок",
+  "fix_paths.interrupted": "Прервано во время исправления путей"
 }

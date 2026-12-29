@@ -193,5 +193,10 @@
   "fix_paths.placeholder": "笔记文件夹路径",
   "fix_paths.hint": "输入路径以启用确认按钮",
   "fix_paths.awaiting": "等待路径",
-  "fix_paths.subtitle": "步骤 1 / 2"
+  "fix_paths.subtitle": "步骤 1 / 2",
+  "fix_paths.base_dir_missing": "BASE_DIR 未设置或不存在",
+  "fix_paths.invalid_path": "磁盘上未找到该路径",
+  "fix_paths.phase_fix": "修复",
+  "fix_paths.strip_fixing": "2. 修复链接",
+  "fix_paths.interrupted": "修复路径时中断"
 }

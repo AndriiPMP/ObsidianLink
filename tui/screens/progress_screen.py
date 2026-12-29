@@ -68,18 +68,20 @@ class ProgressScreen(Screen):
         )
 
         is_index_only = self._mode == "index"
+        is_fix_paths = self._mode == "fix"
         display_target = self._target_path if self._target_path is not None else str(info["target_dir"])
-        breadcrumb = (
-            f"[#5eead4]✓ {t('store_files.step1')}[/]  [#352e4a]──────[/]  [bold #a78bfa]● {t('store_files.step2')}[/]"
-            if is_index_only
-            else f"[#5eead4]✓ {t('adress.step1')}[/]  [#352e4a]──────[/]  [bold #a78bfa]● {t('adress.step2')}[/]"
-        )
-        phase_strip = (
-            f"[bold #a78bfa]● {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_done')}[/]"
-            if is_index_only
-            else f"[bold #a78bfa]● {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_linking')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_done')}[/]"
-        )
-        target_suffix = "SQLite + NumPy" if is_index_only else t("progress.suffix_queue")
+        if is_fix_paths:
+            breadcrumb = f"[#5eead4]✓ {t('fix_paths.step1')}[/]  [#352e4a]──────[/]  [bold #a78bfa]● {t('fix_paths.step2')}[/]"
+            phase_strip = f"[bold #a78bfa]● {t('fix_paths.strip_fixing')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_done')}[/]"
+            target_suffix = "BASE_DIR"
+        elif is_index_only:
+            breadcrumb = f"[#5eead4]✓ {t('store_files.step1')}[/]  [#352e4a]──────[/]  [bold #a78bfa]● {t('store_files.step2')}[/]"
+            phase_strip = f"[bold #a78bfa]● {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_done')}[/]"
+            target_suffix = "SQLite + NumPy"
+        else:
+            breadcrumb = f"[#5eead4]✓ {t('adress.step1')}[/]  [#352e4a]──────[/]  [bold #a78bfa]● {t('adress.step2')}[/]"
+            phase_strip = f"[bold #a78bfa]● {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_linking')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_done')}[/]"
+            target_suffix = t("progress.suffix_queue")
 
         panel = Vertical(
             Static(breadcrumb, classes="breadcrumb"),
@@ -136,7 +138,14 @@ class ProgressScreen(Screen):
         self.query_one("#run-tasks-val", Static).update(f"{done} / {total}")
         self.query_one("#run-elapsed-val", Static).update(f"{elapsed:.1f}s")
 
-        if self._mode == "index":
+        if self._mode == "fix":
+            self.query_one("#run-phase-val", Static).update(
+                f"[#a78bfa]{t('fix_paths.phase_fix')}[/]"
+            )
+            self.query_one("#phase-strip", Static).update(
+                f"[bold #a78bfa]● {t('fix_paths.strip_fixing')}[/]  [#352e4a]──►[/]  [#6b6185]○ {t('progress.strip_done')}[/]"
+            )
+        elif self._mode == "index":
             self.query_one("#run-phase-val", Static).update(
                 f"[#a78bfa]{t('progress.phase_index')}[/]"
             )
@@ -171,11 +180,12 @@ class ProgressScreen(Screen):
             self.query_one("#run-phase-val", Static).update(
                 f"[#fb7185]{t('progress.phase_fail')}[/]"
             )
-            interrupted_text = (
-                f"[#fb7185]✕ {t('progress.interrupted_index')}[/]"
-                if self._mode == "index"
-                else f"[#fb7185]✕ {t('progress.interrupted_link')}[/]"
-            )
+            if self._mode == "fix":
+                interrupted_text = f"[#fb7185]✕ {t('fix_paths.interrupted')}[/]"
+            elif self._mode == "index":
+                interrupted_text = f"[#fb7185]✕ {t('progress.interrupted_index')}[/]"
+            else:
+                interrupted_text = f"[#fb7185]✕ {t('progress.interrupted_link')}[/]"
             self.query_one("#phase-strip", Static).update(interrupted_text)
             self.query_one("#keybar-right", Static).update(
                 f"[#fb7185]◇[/] {t('progress.failed')}"
@@ -184,11 +194,12 @@ class ProgressScreen(Screen):
             self.query_one("#run-phase-val", Static).update(
                 f"[#5eead4]{t('progress.phase_done')}[/]"
             )
-            done_strip = (
-                f"[#5eead4]✓ {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [bold #5eead4]✓ {t('progress.strip_done')}[/]"
-                if self._mode == "index"
-                else f"[#5eead4]✓ {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [#5eead4]✓ {t('progress.strip_linking')}[/]  [#352e4a]──►[/]  [bold #5eead4]✓ {t('progress.strip_done')}[/]"
-            )
+            if self._mode == "fix":
+                done_strip = f"[#5eead4]✓ {t('fix_paths.strip_fixing')}[/]  [#352e4a]──►[/]  [bold #5eead4]✓ {t('progress.strip_done')}[/]"
+            elif self._mode == "index":
+                done_strip = f"[#5eead4]✓ {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [bold #5eead4]✓ {t('progress.strip_done')}[/]"
+            else:
+                done_strip = f"[#5eead4]✓ {t('progress.strip_indexing')}[/]  [#352e4a]──►[/]  [#5eead4]✓ {t('progress.strip_linking')}[/]  [#352e4a]──►[/]  [bold #5eead4]✓ {t('progress.strip_done')}[/]"
             self.query_one("#phase-strip", Static).update(done_strip)
             self.query_one("#keybar-right", Static).update(
                 f"[#5eead4]◇[/] {t('progress.complete')}"

@@ -193,5 +193,10 @@
   "fix_paths.placeholder": "Caminho para a pasta de notas",
   "fix_paths.hint": "Informe um caminho para ativar Confirmar",
   "fix_paths.awaiting": "aguardando caminho",
-  "fix_paths.subtitle": "etapa 1 / 2"
+  "fix_paths.subtitle": "etapa 1 / 2",
+  "fix_paths.base_dir_missing": "BASE_DIR não está definido ou não existe",
+  "fix_paths.invalid_path": "Caminho não encontrado no disco",
+  "fix_paths.phase_fix": "REPAR.",
+  "fix_paths.strip_fixing": "2. Reparando links",
+  "fix_paths.interrupted": "Interrompido durante o reparo de caminhos"
 }

@@ -193,5 +193,10 @@
   "fix_paths.placeholder": "Path to folder with notes",
   "fix_paths.hint": "Enter a path to enable Confirm",
   "fix_paths.awaiting": "awaiting path",
-  "fix_paths.subtitle": "step 1 / 2"
+  "fix_paths.subtitle": "step 1 / 2",
+  "fix_paths.base_dir_missing": "BASE_DIR is not set or does not exist",
+  "fix_paths.invalid_path": "Path not found on disk",
+  "fix_paths.phase_fix": "FIX",
+  "fix_paths.strip_fixing": "2. Fixing links",
+  "fix_paths.interrupted": "Interrupted during path repair"
 }

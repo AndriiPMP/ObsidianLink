@@ -193,5 +193,10 @@
   "fix_paths.placeholder": "ノートフォルダのパス",
   "fix_paths.hint": "確認を有効にするにはパスを入力してください",
   "fix_paths.awaiting": "パス待ち",
-  "fix_paths.subtitle": "ステップ 1 / 2"
+  "fix_paths.subtitle": "ステップ 1 / 2",
+  "fix_paths.base_dir_missing": "BASE_DIR が未設定か存在しません",
+  "fix_paths.invalid_path": "パスがディスク上に見つかりません",
+  "fix_paths.phase_fix": "修復",
+  "fix_paths.strip_fixing": "2. リンク修復",
+  "fix_paths.interrupted": "パス修復中に中断されました"
 }

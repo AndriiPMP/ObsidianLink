@@ -193,5 +193,10 @@
   "fix_paths.placeholder": "Chemin vers le dossier de notes",
   "fix_paths.hint": "Entrez un chemin pour activer Confirmer",
   "fix_paths.awaiting": "en attente du chemin",
-  "fix_paths.subtitle": "étape 1 / 2"
+  "fix_paths.subtitle": "étape 1 / 2",
+  "fix_paths.base_dir_missing": "BASE_DIR n'est pas défini ou introuvable",
+  "fix_paths.invalid_path": "Chemin introuvable sur le disque",
+  "fix_paths.phase_fix": "RÉPAR.",
+  "fix_paths.strip_fixing": "2. Réparation des liens",
+  "fix_paths.interrupted": "Interrompu pendant la réparation des chemins"
 }
