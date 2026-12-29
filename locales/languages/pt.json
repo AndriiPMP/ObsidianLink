@@ -185,5 +185,13 @@
   "warning.model_status": "modelo não iniciado",
   "warning.key_ok": "OK",
   "option.fix_paths": "Corrigir caminhos",
-  "option.fix_paths_desc": "reparar links quebrados"
+  "option.fix_paths_desc": "reparar links quebrados",
+  "fix_paths.title": "Corrigir caminhos",
+  "fix_paths.step1": "1. Pasta destino",
+  "fix_paths.step2": "2. Reparar links",
+  "fix_paths.label": "Caminho da pasta ou nota",
+  "fix_paths.placeholder": "Caminho para a pasta de notas",
+  "fix_paths.hint": "Informe um caminho para ativar Confirmar",
+  "fix_paths.awaiting": "aguardando caminho",
+  "fix_paths.subtitle": "etapa 1 / 2"
 }

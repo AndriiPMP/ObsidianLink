@@ -185,5 +185,13 @@
   "warning.model_status": "Modell läuft nicht",
   "warning.key_ok": "OK",
   "option.fix_paths": "Pfade reparieren",
-  "option.fix_paths_desc": "defekte Wikilinks korrigieren"
+  "option.fix_paths_desc": "defekte Wikilinks korrigieren",
+  "fix_paths.title": "Pfade reparieren",
+  "fix_paths.step1": "1. Zielordner",
+  "fix_paths.step2": "2. Links reparieren",
+  "fix_paths.label": "Ordner- oder Notizpfad",
+  "fix_paths.placeholder": "Pfad zum Notizenordner",
+  "fix_paths.hint": "Pfad eingeben, um Bestätigen zu aktivieren",
+  "fix_paths.awaiting": "warte auf Pfad",
+  "fix_paths.subtitle": "Schritt 1 / 2"
 }

@@ -185,5 +185,13 @@
   "warning.model_status": "modèle non lancé",
   "warning.key_ok": "OK",
   "option.fix_paths": "Corriger les chemins",
-  "option.fix_paths_desc": "réparer les liens cassés"
+  "option.fix_paths_desc": "réparer les liens cassés",
+  "fix_paths.title": "Corriger les chemins",
+  "fix_paths.step1": "1. Dossier cible",
+  "fix_paths.step2": "2. Réparer les liens",
+  "fix_paths.label": "Chemin du dossier ou de la note",
+  "fix_paths.placeholder": "Chemin vers le dossier de notes",
+  "fix_paths.hint": "Entrez un chemin pour activer Confirmer",
+  "fix_paths.awaiting": "en attente du chemin",
+  "fix_paths.subtitle": "étape 1 / 2"
 }

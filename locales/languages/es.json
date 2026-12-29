@@ -185,5 +185,13 @@
   "warning.model_status": "modelo no iniciado",
   "warning.key_ok": "Aceptar",
   "option.fix_paths": "Corregir rutas",
-  "option.fix_paths_desc": "reparar enlaces rotos"
+  "option.fix_paths_desc": "reparar enlaces rotos",
+  "fix_paths.title": "Corregir rutas",
+  "fix_paths.step1": "1. Carpeta destino",
+  "fix_paths.step2": "2. Reparar enlaces",
+  "fix_paths.label": "Ruta de carpeta o nota",
+  "fix_paths.placeholder": "Ruta a la carpeta de notas",
+  "fix_paths.hint": "Introduce una ruta para activar Confirmar",
+  "fix_paths.awaiting": "esperando ruta",
+  "fix_paths.subtitle": "paso 1 / 2"
 }

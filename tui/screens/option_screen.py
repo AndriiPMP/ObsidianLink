@@ -5,6 +5,7 @@ from textual.widgets import Label, ListItem, ListView, Static
 
 from locales import t
 from tui.screens.adress_screen import AdressScreen
+from tui.screens.fix_paths_screen import FixPathsScreen
 from tui.screens.settings_screen import SettingsView
 from tui.ui_info import build_graph_art, get_dashboard_info, short_path
 
@@ -353,7 +354,7 @@ class OptionScreen(Screen):
             if event.item.id == "create-links":
                 self.app.push_screen(AdressScreen(action="create-links"))
             elif event.item.id == "fix-paths":
-                pass
+                self.app.push_screen(FixPathsScreen())
             elif event.item.id == "settings":
                 self._apply_view(False, show_settings=True)
         elif event.list_view.id == "settings-list":

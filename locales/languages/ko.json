@@ -185,5 +185,13 @@
   "warning.model_status": "모델 미실행",
   "warning.key_ok": "확인",
   "option.fix_paths": "경로 수정",
-  "option.fix_paths_desc": "깨진 위키링크 복구"
+  "option.fix_paths_desc": "깨진 위키링크 복구",
+  "fix_paths.title": "경로 수정",
+  "fix_paths.step1": "1. 대상 폴더",
+  "fix_paths.step2": "2. 링크 복구",
+  "fix_paths.label": "폴더 또는 노트 경로",
+  "fix_paths.placeholder": "노트 폴더 경로",
+  "fix_paths.hint": "확인 버튼을 활성화하려면 경로를 입력하세요",
+  "fix_paths.awaiting": "경로 대기 중",
+  "fix_paths.subtitle": "1 / 2단계"
 }

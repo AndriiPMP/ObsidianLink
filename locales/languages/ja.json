@@ -185,5 +185,13 @@
   "warning.model_status": "モデル未起動",
   "warning.key_ok": "OK",
   "option.fix_paths": "パス修正",
-  "option.fix_paths_desc": "リンク切れを修復"
+  "option.fix_paths_desc": "リンク切れを修復",
+  "fix_paths.title": "パス修正",
+  "fix_paths.step1": "1. 対象フォルダ",
+  "fix_paths.step2": "2. リンク修復",
+  "fix_paths.label": "フォルダまたはノートのパス",
+  "fix_paths.placeholder": "ノートフォルダのパス",
+  "fix_paths.hint": "確認を有効にするにはパスを入力してください",
+  "fix_paths.awaiting": "パス待ち",
+  "fix_paths.subtitle": "ステップ 1 / 2"
 }

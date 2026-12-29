@@ -185,5 +185,13 @@
   "warning.model_status": "model not running",
   "warning.key_ok": "OK",
   "option.fix_paths": "Fix paths",
-  "option.fix_paths_desc": "repair broken wikilinks"
+  "option.fix_paths_desc": "repair broken wikilinks",
+  "fix_paths.title": "Fix paths",
+  "fix_paths.step1": "1. Target Folder",
+  "fix_paths.step2": "2. Fix Links",
+  "fix_paths.label": "Folder or note path",
+  "fix_paths.placeholder": "Path to folder with notes",
+  "fix_paths.hint": "Enter a path to enable Confirm",
+  "fix_paths.awaiting": "awaiting path",
+  "fix_paths.subtitle": "step 1 / 2"
 }

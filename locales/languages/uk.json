@@ -185,5 +185,13 @@
   "warning.model_status": "модель не запущена",
   "warning.key_ok": "Гаразд",
   "option.fix_paths": "Виправлення шляхів",
-  "option.fix_paths_desc": "виправлення битих посилань"
+  "option.fix_paths_desc": "виправлення битих посилань",
+  "fix_paths.title": "Виправлення шляхів",
+  "fix_paths.step1": "1. Папка з нотатками",
+  "fix_paths.step2": "2. Виправлення посилань",
+  "fix_paths.label": "Шлях до папки або нотатки",
+  "fix_paths.placeholder": "Шлях до папки з нотатками",
+  "fix_paths.hint": "Введіть шлях, щоб активувати «Підтвердити»",
+  "fix_paths.awaiting": "очікування шляху",
+  "fix_paths.subtitle": "крок 1 / 2"
 }
