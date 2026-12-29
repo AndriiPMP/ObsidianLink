@@ -121,8 +121,15 @@ def test_settings_language_picker_tui_flow(tmp_path, monkeypatch):
         app = ObsidianAuto()
         async with app.run_test() as pilot:
             await pilot.pause()
+            options = app.screen.query_one("#options-list", ListView)
+            assert [c.id for c in options.children] == [
+                "create-links",
+                "fix-paths",
+                "settings",
+            ]
+            assert "Исправление путей" in str(app.screen.query_one("#fix-paths-label", Label).content)
             # Open Settings
-            await pilot.press("down", "enter")
+            await pilot.press("down", "down", "enter")
             await pilot.pause()
             sl = app.screen.query_one("#settings-list", ListView)
             assert [c.id for c in sl.children] == [
@@ -175,6 +182,7 @@ def test_settings_language_picker_tui_flow(tmp_path, monkeypatch):
             assert "日本語 (ja)" in str(app.screen.query_one("#set-language-label", Label).content)
             assert "設定" in str(app.screen.query_one("#settings-label", Label).content)
             assert "リンク作成" in str(app.screen.query_one("#create-links-label", Label).content)
+            assert "パス修正" in str(app.screen.query_one("#fix-paths-label", Label).content)
             assert "ルートディレクトリ" in str(app.screen.query_one("#set-base-dir-label", Label).content)
             assert "モデル" in str(app.screen.query_one("#spec-model", Static).content)
             assert "設定" in str(app.screen.query_one("#graph-card").border_title)

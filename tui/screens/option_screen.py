@@ -105,6 +105,13 @@ class OptionScreen(Screen):
                 ),
                 ListItem(
                     Label(
+                        f"◇ {t('option.fix_paths')}\n[#e9d5ff]  {t('option.fix_paths_desc')}[/]",
+                        id="fix-paths-label",
+                    ),
+                    id="fix-paths",
+                ),
+                ListItem(
+                    Label(
                         f"◇ {t('option.settings')}\n[#e9d5ff]  {t('option.settings_desc')}[/]",
                         id="settings-label",
                     ),
@@ -219,6 +226,9 @@ class OptionScreen(Screen):
         )
         self.query_one("#create-links-label", Label).update(
             f"◆ {t('option.create_links')}\n[#e9d5ff]  {t('option.create_links_desc')}[/]"
+        )
+        self.query_one("#fix-paths-label", Label).update(
+            f"◇ {t('option.fix_paths')}\n[#e9d5ff]  {t('option.fix_paths_desc')}[/]"
         )
         self.query_one("#settings-label", Label).update(
             f"◇ {t('option.settings')}\n[#e9d5ff]  {t('option.settings_desc')}[/]"
@@ -342,6 +352,8 @@ class OptionScreen(Screen):
         if event.list_view.id == "options-list":
             if event.item.id == "create-links":
                 self.app.push_screen(AdressScreen(action="create-links"))
+            elif event.item.id == "fix-paths":
+                pass
             elif event.item.id == "settings":
                 self._apply_view(False, show_settings=True)
         elif event.list_view.id == "settings-list":

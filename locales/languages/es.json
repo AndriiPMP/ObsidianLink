@@ -183,5 +183,7 @@
   "language.subtitle": "ajustes",
   "confirm.cancel": "Cancelar",
   "warning.model_status": "modelo no iniciado",
-  "warning.key_ok": "Aceptar"
+  "warning.key_ok": "Aceptar",
+  "option.fix_paths": "Corregir rutas",
+  "option.fix_paths_desc": "reparar enlaces rotos"
 }

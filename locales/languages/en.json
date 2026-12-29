@@ -183,5 +183,7 @@
   "language.subtitle": "settings",
   "confirm.cancel": "Cancel",
   "warning.model_status": "model not running",
-  "warning.key_ok": "OK"
+  "warning.key_ok": "OK",
+  "option.fix_paths": "Fix paths",
+  "option.fix_paths_desc": "repair broken wikilinks"
 }

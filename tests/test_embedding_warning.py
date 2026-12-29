@@ -79,7 +79,7 @@ def test_new_store_files_warns_when_model_offline_and_returns_to_settings(tmp_pa
         app = ObsidianAuto()
         async with app.run_test() as pilot:
             await pilot.pause()
-            await pilot.press("down", "enter")  # Settings
+            await pilot.press("down", "down", "enter")  # Settings
             await pilot.pause()
             await pilot.press("down", "down", "enter")  # Новый путь для связей
             await pilot.pause()
@@ -131,7 +131,7 @@ def test_reload_store_files_warns_when_model_offline_and_returns_to_settings(tmp
         app = ObsidianAuto()
         async with app.run_test() as pilot:
             await pilot.pause()
-            await pilot.press("down", "enter")  # Settings
+            await pilot.press("down", "down", "enter")  # Settings
             await pilot.pause()
             await pilot.press("down", "down", "down", "enter")  # Перезагрузить пути для связей
             await pilot.pause()

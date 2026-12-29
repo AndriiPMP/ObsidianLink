@@ -183,5 +183,7 @@
   "language.subtitle": "paramètres",
   "confirm.cancel": "Annuler",
   "warning.model_status": "modèle non lancé",
-  "warning.key_ok": "OK"
+  "warning.key_ok": "OK",
+  "option.fix_paths": "Corriger les chemins",
+  "option.fix_paths_desc": "réparer les liens cassés"
 }

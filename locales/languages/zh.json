@@ -183,5 +183,7 @@
   "language.subtitle": "设置",
   "confirm.cancel": "取消",
   "warning.model_status": "模型未启动",
-  "warning.key_ok": "确定"
+  "warning.key_ok": "确定",
+  "option.fix_paths": "修复路径",
+  "option.fix_paths_desc": "修复失效的双向链接"
 }

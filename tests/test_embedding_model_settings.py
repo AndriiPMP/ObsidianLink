@@ -99,7 +99,7 @@ def test_settings_embedding_model_tui_flow(tmp_path, monkeypatch):
         async with app.run_test() as pilot:
             await pilot.pause()
             # Open Settings
-            await pilot.press("down", "enter")
+            await pilot.press("down", "down", "enter")
             await pilot.pause()
             sl = app.screen.query_one("#settings-list", ListView)
             assert [c.id for c in sl.children] == [

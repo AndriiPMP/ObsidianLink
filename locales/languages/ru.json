@@ -183,5 +183,7 @@
   "language.subtitle": "настройки",
   "confirm.cancel": "Отмена",
   "warning.model_status": "модель не запущена",
-  "warning.key_ok": "Окей"
+  "warning.key_ok": "Окей",
+  "option.fix_paths": "Исправление путей",
+  "option.fix_paths_desc": "починка битых ссылок"
 }

@@ -183,5 +183,7 @@
   "language.subtitle": "設定",
   "confirm.cancel": "キャンセル",
   "warning.model_status": "モデル未起動",
-  "warning.key_ok": "OK"
+  "warning.key_ok": "OK",
+  "option.fix_paths": "パス修正",
+  "option.fix_paths_desc": "リンク切れを修復"
 }

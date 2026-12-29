@@ -183,5 +183,7 @@
   "language.subtitle": "configurações",
   "confirm.cancel": "Cancelar",
   "warning.model_status": "modelo não iniciado",
-  "warning.key_ok": "OK"
+  "warning.key_ok": "OK",
+  "option.fix_paths": "Corrigir caminhos",
+  "option.fix_paths_desc": "reparar links quebrados"
 }

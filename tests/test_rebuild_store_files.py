@@ -110,7 +110,7 @@ def test_settings_new_store_files_tui_flow(tmp_path, monkeypatch):
         async with app.run_test() as pilot:
             await pilot.pause()
             # Open Settings
-            await pilot.press("down", "enter")
+            await pilot.press("down", "down", "enter")
             await pilot.pause()
             sl = app.screen.query_one("#settings-list", ListView)
             assert [c.id for c in sl.children] == [
@@ -219,7 +219,7 @@ def test_settings_reload_store_files_returns_to_settings(tmp_path, monkeypatch):
         async with app.run_test() as pilot:
             await pilot.pause()
             # Open Settings and select "Перезагрузить пути для связей"
-            await pilot.press("down", "enter")
+            await pilot.press("down", "down", "enter")
             await pilot.pause()
             await pilot.press("down", "down", "down", "enter")
             await pilot.pause()

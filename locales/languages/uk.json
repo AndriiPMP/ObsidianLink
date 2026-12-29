@@ -183,5 +183,7 @@
   "language.subtitle": "налаштування",
   "confirm.cancel": "Скасувати",
   "warning.model_status": "модель не запущена",
-  "warning.key_ok": "Гаразд"
+  "warning.key_ok": "Гаразд",
+  "option.fix_paths": "Виправлення шляхів",
+  "option.fix_paths_desc": "виправлення битих посилань"
 }

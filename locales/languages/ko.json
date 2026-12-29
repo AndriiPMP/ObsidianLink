@@ -183,5 +183,7 @@
   "language.subtitle": "설정",
   "confirm.cancel": "취소",
   "warning.model_status": "모델 미실행",
-  "warning.key_ok": "확인"
+  "warning.key_ok": "확인",
+  "option.fix_paths": "경로 수정",
+  "option.fix_paths_desc": "깨진 위키링크 복구"
 }
